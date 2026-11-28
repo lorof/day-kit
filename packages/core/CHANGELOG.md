@@ -1,5 +1,18 @@
 # @day-kit/core
 
+## 1.6.0
+
+### Minor Changes
+
+- 915f7e1: Add `timelineFeature` and `timelineLayoutFeature(events)`: a horizontal time axis (view `timeline`) for
+  Gantt charts, resource schedules and timelines. Hour, day, week and month scales in any calendar system,
+  an axis in civil days (months as wide as their days, DST days one day wide), header bands for the primary
+  and secondary calendars, exact position/date conversion, and bars with lanes per row.
+
+### Patch Changes
+
+- @day-kit/date-engine@1.6.0
+
 ## 1.5.0
 
 ### Minor Changes
