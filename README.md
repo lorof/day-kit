@@ -356,6 +356,8 @@ drifts from them.
 
 ## Playground
 
+Try it online: **https://lorof.github.io/day-kit/**. To run it locally:
+
 ```sh
 pnpm install
 pnpm dev
