@@ -1,5 +1,12 @@
 # @day-kit/react
 
+## 1.2.0
+
+### Patch Changes
+
+- Updated dependencies [7639c9f]
+  - @day-kit/core@1.2.0
+
 ## 1.1.0
 
 ### Patch Changes
