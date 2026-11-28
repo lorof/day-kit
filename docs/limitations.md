@@ -24,7 +24,9 @@
 - **One interaction session at a time.** Starting a session ends the previous one.
 - **No recurrence.** RRULE, iCalendar parsing, resources and multi-resource calendars are not part of the
   initial release. Expand recurring events into instances before passing them in.
-- **No virtualization.** Models are computed for the whole visible range.
+- **No built-in virtualization.** The views compute models for their whole visible range. For long
+  scrolling lists, read months on demand with `getMonthModelAt(origin, offset)` and events with range
+  queries, and let a virtualizer decide what to render.
 - **No prefetch range.** `getVisibleRange().fetch` currently equals `rendered`.
 - **Stable inputs.** `events`, accessors, `features` and `isDateDisabled` are compared by reference. A new
   `events` array on every render re-normalizes all events ([performance.md](performance.md#input-contract)).

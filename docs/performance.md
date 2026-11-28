@@ -15,15 +15,15 @@ which leaves the library's own code (core, features and the engine adapter).
 
 | Fixture         | What it imports                                                             | Total min / gzip | Library only min / gzip | Polyfill (gzip)     |
 | --------------- | --------------------------------------------------------------------------- | ---------------- | ----------------------- | ------------------- |
-| `picker`        | `createCalendar`, `monthViewFeature`, single selection, Gregorian engine    | 93.1 / 30.0 kB   | 37.4 / 11.9 kB          | 18.1 kB (Gregorian) |
-| `scheduler`     | day + week views, time grid, events, layout, interactions, Gregorian engine | 112.1 / 35.8 kB  | 56.3 / 17.8 kB          | 18.0 kB (Gregorian) |
-| `international` | month view, full engine with all 16 calendar systems                        | 102.4 / 33.7 kB  | 37.4 / 11.9 kB          | 21.8 kB (full)      |
-| `stub-engine`   | core + month view with a custom `DateEngine` (no Temporal engine)           | 28.7 / 9.4 kB    | 28.7 / 9.4 kB           | **none**            |
+| `picker`        | `createCalendar`, `monthViewFeature`, single selection, Gregorian engine    | 93.8 / 30.2 kB   | 38.0 / 12.1 kB          | 18.1 kB (Gregorian) |
+| `scheduler`     | day + week views, time grid, events, layout, interactions, Gregorian engine | 112.4 / 35.9 kB  | 56.6 / 17.9 kB          | 18.0 kB (Gregorian) |
+| `international` | month view, full engine with all 16 calendar systems                        | 103.0 / 33.9 kB  | 38.1 / 12.1 kB          | 21.8 kB (full)      |
+| `stub-engine`   | core + month view with a custom `DateEngine` (no Temporal engine)           | 29.3 / 9.6 kB    | 29.3 / 9.6 kB           | **none**            |
 
 Reading the table:
 
 - The polyfill is the largest part (18 kB gzip for Gregorian, 22 kB for all calendars).
-- Library code for a date picker is 11.9 kB gzip. Of that, about 9.4 kB is core with the month view and selection (the stub-engine row), and about 2.5 kB is the Temporal engine adapter.
+- Library code for a date picker is 12.1 kB gzip. Of that, about 9.6 kB is core with the month view and selection (the stub-engine row), and about 2.5 kB is the Temporal engine adapter.
 - The scheduler features (time grid, events, layout, interactions, day and week views) add about 5.9 kB gzip (including interaction sessions).
 - Supporting all 16 calendars instead of Gregorian only costs about 3.7 kB gzip. It is the same library code with a larger polyfill entrypoint.
 

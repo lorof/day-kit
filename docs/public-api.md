@@ -177,6 +177,17 @@ Options:
 - `weekdays` headers;
 - `weeks`.
 
+**Random access** for virtualized or infinitely scrolling month lists:
+
+- `getMonthModelAt(origin, offset)` returns the month `offset` months after the month containing `origin`
+  (negative: before), without changing the state. Keep `origin` fixed (for example today) and map list
+  indexes to offsets. Models are decorated with the current selection, bounds and today, and memoized
+  like the month view's own models.
+- `getMonthOffset(origin, date)` is the inverse: the offset of the month containing `date`. Use it to
+  scroll to a date and to size a list from `minDate`/`maxDate`.
+
+Both use calendar arithmetic, so offsets count Hebrew leap months and 13-month years correctly.
+
 Each week row has an `id`, `start`, `end`, an optional `weekNumber` (labelled `'iso'` or `'locale'`) and its `days`.
 
 A `DayCell` has:
@@ -392,8 +403,8 @@ type use a factory with a type lambda (see [feature composition](design-decision
 
 ## Measured size
 
-See [performance.md](performance.md): 30.0 kB gzip for a Gregorian date picker (11.9 kB of library code),
-35.8 kB for a week scheduler, 9.4 kB with a custom engine and no polyfill.
+See [performance.md](performance.md): 30.2 kB gzip for a Gregorian date picker (12.1 kB of library code),
+35.9 kB for a week scheduler, 9.6 kB with a custom engine and no polyfill.
 
 ## React (`@day-kit/react`)
 

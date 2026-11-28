@@ -161,6 +161,9 @@ cached per engine.
 **Why.** Selecting a date recomputes only decoration; changing the locale only labels; changing the
 calendar system does not re-normalize events. No deep equality anywhere.
 
+The keyed memo is bounded (2048 entries, least recently used evicted first), so scrolling through years
+of months with `getMonthModelAt` does not keep every model alive; an evicted model is just recomputed.
+
 **Cost.** `events`, accessors, `isDateDisabled` and `eventOrder` are compared by reference: a new `events`
 array on every render re-normalizes all events.
 

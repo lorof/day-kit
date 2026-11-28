@@ -67,10 +67,10 @@ bundles ([performance.md](docs/performance.md)):
 
 | Use case                                                 | Total   | Library code (without the polyfill) |
 | -------------------------------------------------------- | ------- | ----------------------------------- |
-| Date picker, Gregorian engine                            | 30.0 kB | 11.9 kB                             |
-| Week scheduler (events, layout, interactions), Gregorian | 35.8 kB | 17.8 kB                             |
-| Month view with all 16 calendar systems                  | 33.7 kB | 11.9 kB                             |
-| Month view with your own date engine (no polyfill)       | 9.4 kB  | 9.4 kB                              |
+| Date picker, Gregorian engine                            | 30.2 kB | 12.1 kB                             |
+| Week scheduler (events, layout, interactions), Gregorian | 35.9 kB | 17.9 kB                             |
+| Month view with all 16 calendar systems                  | 33.9 kB | 12.1 kB                             |
+| Month view with your own date engine (no polyfill)       | 9.6 kB  | 9.6 kB                              |
 
 ## Installation
 

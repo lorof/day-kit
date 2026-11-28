@@ -42,10 +42,10 @@ There are no preset objects. A preset is an array you own. These are the combina
 
 | Use case                   | Engine                        | Features                                                                                                                          | Total gzip |
 | -------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| Date or range picker       | `createGregorianDateEngine()` | `monthViewFeature` (+ `monthPickerViewFeature`, `yearsViewFeature` for fast jumps)                                                | 30.0 kB    |
-| Week scheduler             | `createGregorianDateEngine()` | `dayViewFeature`, `weekViewFeature`, `timeGridFeature`, `eventsFeature()`, `eventLayoutFeature(…)`, `eventInteractionsFeature(…)` | 35.8 kB    |
-| International calendar     | `createTemporalDateEngine()`  | `monthViewFeature` (+ `yearViewFeature`)                                                                                          | 33.7 kB    |
-| Custom engine, no polyfill | your own `DateEngine`         | `monthViewFeature`                                                                                                                | 9.4 kB     |
+| Date or range picker       | `createGregorianDateEngine()` | `monthViewFeature` (+ `monthPickerViewFeature`, `yearsViewFeature` for fast jumps)                                                | 30.2 kB    |
+| Week scheduler             | `createGregorianDateEngine()` | `dayViewFeature`, `weekViewFeature`, `timeGridFeature`, `eventsFeature()`, `eventLayoutFeature(…)`, `eventInteractionsFeature(…)` | 35.9 kB    |
+| International calendar     | `createTemporalDateEngine()`  | `monthViewFeature` (+ `yearViewFeature`)                                                                                          | 33.9 kB    |
+| Custom engine, no polyfill | your own `DateEngine`         | `monthViewFeature`                                                                                                                | 9.6 kB     |
 
 ## Tree-shaking
 

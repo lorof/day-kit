@@ -1,4 +1,8 @@
-import { CalendarConfigurationError, type CalendarDate } from '@day-kit/date-engine'
+import {
+  CalendarConfigurationError,
+  instantFromDate,
+  type CalendarDate,
+} from '@day-kit/date-engine'
 import { defineFeature } from '../../calendar/define-feature'
 import { decorateDay } from '../../models/day-cell'
 import { stepMonths, validatePositiveInteger } from '../../models/view-steps'
@@ -40,6 +44,15 @@ export interface MonthViewApi {
   /** The month containing the active date. */
   readonly getMonthModel: () => MonthModel
   readonly getMonthModels: () => readonly MonthModel[]
+  /**
+   * The month `offset` months after the month containing `origin` (negative: before), without
+   * changing the state. Random access for virtualized or infinitely scrolling month lists: keep
+   * `origin` fixed (e.g. today) and map list indexes to offsets. Decorated with the current
+   * selection, bounds and today, like the month view's models.
+   */
+  readonly getMonthModelAt: (origin: Date, offset: number) => MonthModel
+  /** How many months the month containing `date` is after the one containing `origin`. */
+  readonly getMonthOffset: (origin: Date, date: Date) => number
 }
 
 export type MonthViewFeatureTypes = StaticFeatureTypes<{
@@ -122,6 +135,19 @@ export function buildMonthModel(context: CalendarContext, monthStart: CalendarDa
   return decorateMonth(monthContext, getStructure(monthContext, monthStart))
 }
 
+/** The first day of the month containing `date`, in the configured calendar and time zone. */
+function monthStartOf(context: MonthContext, date: Date): CalendarDate {
+  const { timeZone, calendarSystem } = context.getSettings()
+  const day = context.engine.toCalendarDate(instantFromDate(date, 'date'), timeZone, calendarSystem)
+  return getMonthPeriod(context, day).start
+}
+
+function getMonthModelAt(context: MonthContext, origin: Date, offset: number): MonthModel {
+  if (!Number.isInteger(offset)) throw new RangeError(`offset must be an integer, got ${offset}.`)
+  const start = context.engine.add(monthStartOf(context, origin), { months: offset })
+  return decorateMonth(context, getStructure(context, start))
+}
+
 function getMonthStarts(context: MonthContext, anchor: CalendarDate): readonly CalendarDate[] {
   const count = context.getOptions().numberOfMonths ?? 1
   const first = getMonthPeriod(context, anchor).start
@@ -178,5 +204,8 @@ export const monthViewFeature: CalendarFeature<MonthViewFeatureTypes> =
         return model
       },
       getMonthModels: () => getMonthModels(context),
+      getMonthModelAt: (origin, offset) => getMonthModelAt(context, origin, offset),
+      getMonthOffset: (origin, date) =>
+        context.engine.until(monthStartOf(context, origin), monthStartOf(context, date), 'months'),
     }),
   })
