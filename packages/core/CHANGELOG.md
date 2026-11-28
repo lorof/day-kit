@@ -1,5 +1,18 @@
 # @day-kit/core
 
+## 1.2.0
+
+### Minor Changes
+
+- 7639c9f: Add `getMonthModelAt(origin, offset)` and `getMonthOffset(origin, date)` to the month view: random access
+  to any month without changing the state, for virtualized and infinitely scrolling month lists. The model
+  cache is now bounded (least recently used entries are evicted beyond 2048), so long scrolling no longer
+  keeps every model in memory.
+
+### Patch Changes
+
+- @day-kit/date-engine@1.2.0
+
 ## 1.1.0
 
 ### Patch Changes
