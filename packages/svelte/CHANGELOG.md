@@ -1,0 +1,13 @@
+# @day-kit/svelte
+
+## 1.3.0
+
+### Minor Changes
+
+- 5e22666: Add `@day-kit/svelte`: Svelte 5 bindings with `createSvelteCalendar(options)` (a plain object or a getter) and
+  `fromCalendar(calendar, selector)`. Every method call on the returned calendar is reactive through
+  `createSubscriber`, so templates and `$derived` values update when the state or the options change.
+
+### Patch Changes
+
+- @day-kit/core@1.3.0
