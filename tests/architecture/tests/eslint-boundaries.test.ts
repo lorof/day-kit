@@ -42,6 +42,12 @@ const cases: [file: string, specifier: string, expectError: boolean][] = [
   ['apps/playground/src/app.tsx', '@day-kit/date-engine', true],
   ['apps/playground/src/app.tsx', '@day-kit/core', false],
   ['packages/react/src/index.ts', '@day-kit/date-engine', true],
+  ['packages/core/src/index.ts', '@day-kit/vue', true],
+  ['packages/core/src/index.ts', 'vue', true],
+  ['packages/vue/src/index.ts', '@day-kit/date-engine', true],
+  ['packages/vue/src/index.ts', 'react', true],
+  ['packages/vue/src/index.ts', 'vue', false],
+  ['packages/vue/src/index.ts', '@day-kit/core', false],
 ]
 
 describe('eslint boundary rules', () => {

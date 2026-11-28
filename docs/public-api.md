@@ -421,3 +421,41 @@ function DatePicker() {
 - `useCalendarState(calendar, selector, isEqual?)` re-renders only when the selected value changes.
 - SSR: no host time zone or clock is read by default. Pass `timeZone` and a fixed `clock` (or `initialState.date`) for hydration-stable output.
 - React is a peer dependency (`^19.0.0`). React 18 has not been verified yet.
+
+## Vue (`@day-kit/vue`)
+
+```vue
+<script setup lang="ts">
+import { monthViewFeature } from '@day-kit/core'
+import { createTemporalDateEngine } from '@day-kit/core/temporal'
+import { useCalendar } from '@day-kit/vue'
+import { computed } from 'vue'
+
+const props = defineProps<{ locale: string }>()
+const dateEngine = createTemporalDateEngine() // module scope in a real app
+const features = [monthViewFeature] as const
+
+// A getter (or a ref) keeps options reactive; a plain object is read once.
+const calendar = useCalendar(() => ({
+  dateEngine,
+  features,
+  locale: props.locale,
+  selectionMode: 'single',
+}))
+const month = computed(() => calendar.getMonthModel())
+</script>
+```
+
+- `useCalendar(options)` accepts a plain object, a ref or a getter, and returns the calendar instance for
+  the component's lifetime. Every method call on it is tracked, so templates and `computed` values that
+  read models update when the state or the options change.
+- Option changes are applied before the component re-renders; option-driven transitions (time-zone
+  change) and their callbacks run then, never during render.
+- A `reactive()` options object is unwrapped with `toRaw`; pass `events` as a plain or `shallowRef` array
+  so its reference stays stable.
+- `useCalendarState(calendar, selector, isEqual?)` returns a readonly ref that changes only when the
+  selected value changes.
+- The subscription is removed when the component (or effect scope) is disposed. SSR works with
+  `renderToString`; pass `timeZone` and a fixed `clock` for hydration-stable output.
+- Vue is a peer dependency (`^3.5.0`). The full example is
+  [examples/vue-date-picker](../examples/vue-date-picker/).

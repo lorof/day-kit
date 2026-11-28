@@ -14,6 +14,9 @@ const allowedTemporalEntrypoints = new Set([
   'temporal-polyfill/full/implementation',
 ])
 
+/** Framework adapters: each talks to @day-kit/core and its own framework only. */
+const adapters = ['react', 'vue'] as const
+
 function packageOf(name: string): RegExp {
   return new RegExp(`^${name.replace('/', '\\/')}(?:\\/.*)?$`)
 }
@@ -35,15 +38,21 @@ function check(file: string, specifier: string): string | undefined {
 
   if (file.startsWith('packages/core/')) {
     if (frameworks.test(specifier)) return 'framework import in core'
-    if (packageOf('@day-kit/react').test(specifier)) return 'core imports react adapter'
+    if (adapters.some((name) => packageOf(`@day-kit/${name}`).test(specifier)))
+      return 'core imports a framework adapter'
     const isEngineImplementation = /^@day-kit\/date-engine\/temporal/.test(specifier)
     const isReexportEntry =
       file === 'packages/core/src/temporal.ts' || file === 'packages/core/src/temporal-gregorian.ts'
     if (isEngineImplementation && !isReexportEntry) return 'core imports an engine implementation'
   }
 
-  if (file.startsWith('packages/react/')) {
-    if (packageOf('@day-kit/date-engine').test(specifier)) return 'react imports date-engine'
+  for (const adapter of adapters) {
+    if (!file.startsWith(`packages/${adapter}/`)) continue
+    if (packageOf('@day-kit/date-engine').test(specifier)) return `${adapter} imports date-engine`
+    const framework = /^(?:react|react-dom|vue|svelte|solid-js|@angular)/.exec(specifier)?.[0]
+    if (framework !== undefined && !framework.startsWith(adapter)) {
+      return `${adapter} adapter imports another framework`
+    }
   }
 
   if (file.startsWith('apps/playground/')) {
@@ -78,6 +87,11 @@ describe('import boundaries', () => {
     expect(check('packages/core/src/x.ts', '@day-kit/date-engine/temporal')).toBeDefined()
     expect(check('packages/core/src/temporal.ts', '@day-kit/date-engine/temporal')).toBeUndefined()
     expect(check('packages/core/src/x.ts', '@day-kit/date-engine')).toBeUndefined()
+    expect(check('packages/core/src/x.ts', '@day-kit/vue')).toBeDefined()
+    expect(check('packages/vue/src/x.ts', '@day-kit/date-engine')).toBeDefined()
+    expect(check('packages/vue/src/x.ts', 'react')).toBeDefined()
+    expect(check('packages/vue/src/x.ts', 'vue')).toBeUndefined()
+    expect(check('packages/react/src/x.ts', 'react-dom/server')).toBeUndefined()
     expect(
       check('packages/date-engine/src/temporal/x.ts', 'temporal-polyfill/fns/PlainDate'),
     ).toBeDefined()

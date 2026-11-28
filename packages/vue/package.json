@@ -1,0 +1,56 @@
+{
+  "name": "@day-kit/vue",
+  "version": "1.0.1",
+  "description": "Vue 3 bindings for @day-kit/core.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lorof/day-kit.git",
+    "directory": "packages/vue"
+  },
+  "homepage": "https://github.com/lorof/day-kit#readme",
+  "bugs": {
+    "url": "https://github.com/lorof/day-kit/issues"
+  },
+  "keywords": [
+    "calendar",
+    "headless",
+    "vue",
+    "date-picker",
+    "scheduler"
+  ],
+  "engines": {
+    "node": ">=20.19"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "@day-kit/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@day-kit/core": "workspace:*"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "@vue/test-utils": "2.6.0",
+    "jsdom": "31.0.1",
+    "vue": "3.5.46"
+  }
+}

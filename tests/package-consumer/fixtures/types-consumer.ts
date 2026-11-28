@@ -8,6 +8,7 @@ import {
 } from '@day-kit/core'
 import { createTemporalDateEngine } from '@day-kit/core/temporal'
 import { useCalendar } from '@day-kit/react'
+import { useCalendar as useVueCalendar } from '@day-kit/vue'
 
 interface Appointment {
   readonly uuid: string
@@ -31,3 +32,11 @@ createCalendar({
   fixedWeekz: true,
 })
 export const hook: typeof useCalendar = useCalendar
+export const vueHook: typeof useVueCalendar = useVueCalendar
+// The Vue adapter infers the calendar type through a getter as well.
+export function vueGetterInference(): 'month' {
+  return useVueCalendar(() => ({
+    dateEngine: createTemporalDateEngine(),
+    features: [monthViewFeature] as const,
+  })).getView()
+}

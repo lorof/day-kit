@@ -14,6 +14,7 @@ type-checked, linted, built and tested in CI, and deployed next to the playgroun
 | [Controlled state](controlled/)                     | The app owns date and view in React state; the calendar proposes every change.                   | [open](https://lorof.github.io/day-kit/examples/controlled/)        |
 | [Custom view](custom-view/)                         | A three-day agenda view written with defineFeature, next to the built-in month view.             | [open](https://lorof.github.io/day-kit/examples/custom-view/)       |
 | [Vanilla (no framework)](vanilla/)                  | Core only: a range picker rendered with plain DOM and calendar.subscribe.                        | [open](https://lorof.github.io/day-kit/examples/vanilla/)           |
+| [Date picker (Vue)](vue-date-picker/)               | The classic date picker in Vue: a single-file component with useCalendar.                        | [open](https://lorof.github.io/day-kit/examples/vue-date-picker/)   |
 
 Run one locally from the repository root:
 

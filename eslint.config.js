@@ -77,9 +77,9 @@ export default tseslint.config(
       ],
     },
   },
-  // Tooling config files require default exports.
+  // Tooling config files and module declarations (*.vue) require default exports.
   {
-    files: ['**/*.config.ts', '**/*.config.js'],
+    files: ['**/*.config.ts', '**/*.config.js', '**/*.d.ts'],
     rules: { 'no-restricted-syntax': 'off' },
   },
   {
@@ -92,7 +92,13 @@ export default tseslint.config(
     rules: {
       'no-restricted-imports': [
         'error',
-        { patterns: [temporalBan, frameworkBan, upwardBan(['@day-kit/core', '@day-kit/react'])] },
+        {
+          patterns: [
+            temporalBan,
+            frameworkBan,
+            upwardBan(['@day-kit/core', '@day-kit/react', '@day-kit/vue']),
+          ],
+        },
       ],
     },
   },
@@ -110,7 +116,7 @@ export default tseslint.config(
                 'Use temporal-polyfill/implementation or temporal-polyfill/full/implementation only (design decision: polyfill entrypoints).',
             },
             frameworkBan,
-            upwardBan(['@day-kit/core', '@day-kit/react']),
+            upwardBan(['@day-kit/core', '@day-kit/react', '@day-kit/vue']),
           ],
         },
       ],
@@ -127,7 +133,7 @@ export default tseslint.config(
             temporalBan,
             frameworkBan,
             engineImplementationBan,
-            upwardBan(['@day-kit/react']),
+            upwardBan(['@day-kit/react', '@day-kit/vue']),
           ],
         },
       ],
@@ -155,6 +161,37 @@ export default tseslint.config(
             {
               group: ['@day-kit/date-engine', '@day-kit/date-engine/*'],
               message: 'The React adapter talks to @day-kit/core only.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  // Boundary: vue adapter
+  {
+    files: ['packages/vue/**'],
+    languageOptions: { globals: { ...globals.browser } },
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            temporalBan,
+            {
+              group: ['@day-kit/date-engine', '@day-kit/date-engine/*'],
+              message: 'The Vue adapter talks to @day-kit/core only.',
+            },
+            {
+              group: [
+                'react',
+                'react/*',
+                'react-dom',
+                'react-dom/*',
+                'svelte',
+                'solid-js',
+                '@angular/*',
+              ],
+              message: 'The Vue adapter imports Vue only.',
             },
           ],
         },

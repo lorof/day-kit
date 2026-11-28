@@ -11,6 +11,7 @@ const files = [
   'docs/features.md',
   'packages/core/README.md',
   'packages/react/README.md',
+  'packages/vue/README.md',
 ]
 
 for (const file of files) {

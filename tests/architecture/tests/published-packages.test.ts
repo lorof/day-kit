@@ -11,7 +11,7 @@ interface PackageJson {
   peerDependencies?: Record<string, string>
 }
 
-const packages = ['date-engine', 'core', 'react'] as const
+const packages = ['date-engine', 'core', 'react', 'vue'] as const
 
 function readPackageJson(name: string): PackageJson {
   return JSON.parse(readRepoFile(`packages/${name}/package.json`)) as PackageJson
@@ -42,10 +42,17 @@ describe('published packages', () => {
     expect(readPackageJson('date-engine').dependencies ?? {}).not.toHaveProperty('react')
   })
 
+  it('keeps vue a peer dependency of the Vue adapter only', () => {
+    expect(readPackageJson('vue').peerDependencies).toHaveProperty('vue')
+    expect(readPackageJson('vue').dependencies).not.toHaveProperty('vue')
+    expect(readPackageJson('core').dependencies ?? {}).not.toHaveProperty('vue')
+  })
+
   it('declares temporal-polyfill only in date-engine', () => {
     expect(readPackageJson('date-engine').dependencies).toHaveProperty('temporal-polyfill')
     expect(readPackageJson('core').dependencies ?? {}).not.toHaveProperty('temporal-polyfill')
     expect(readPackageJson('react').dependencies ?? {}).not.toHaveProperty('temporal-polyfill')
+    expect(readPackageJson('vue').dependencies ?? {}).not.toHaveProperty('temporal-polyfill')
   })
 
   it.each(packages)('%s declarations do not reference Temporal types', (name) => {

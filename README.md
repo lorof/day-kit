@@ -56,8 +56,9 @@ transactions and one notification per change. SSR-safe: no host time zone or clo
 **Types.** The calendar type is inferred from the features you install: `getView()`, `getViewModel()`,
 options and callbacks are typed, and options of features you did not install are compile errors.
 
-**React.** `useCalendar` and `useCalendarState` for React 19. Other frameworks can use the core directly
-with `subscribe`.
+**Frameworks.** `useCalendar` and `useCalendarState` for React 19 (`@day-kit/react`) and Vue 3
+(`@day-kit/vue`). Anything else can use the core directly with `subscribe`. All packages share one
+version: `@day-kit/vue@1.1.0` goes with `@day-kit/core@1.1.0`.
 
 ## Size
 
@@ -74,18 +75,20 @@ bundles ([performance.md](docs/performance.md)):
 ## Installation
 
 ```sh
-npm install @day-kit/core @day-kit/react
+npm install @day-kit/core @day-kit/react   # React
+npm install @day-kit/core @day-kit/vue     # Vue
 ```
 
 ESM only. Node 20.19 or later, or any bundler. The published types are verified with TypeScript 6.0 under
-`moduleResolution` `bundler` and `node16`. React is a peer dependency (`^19.0.0`) of `@day-kit/react`.
+`moduleResolution` `bundler` and `node16`. Peer dependencies: React `^19.0.0` for `@day-kit/react`, Vue
+`^3.5.0` for `@day-kit/vue`.
 
 ## Quick start
 
 1. Create a **date engine** once, at module scope. `@day-kit/core/temporal-gregorian` supports
    `gregory` and `iso8601` and is the smallest. `@day-kit/core/temporal` supports all 16 calendar systems.
 2. List the **features** you need (at least one view), also at module scope.
-3. Call `useCalendar` (React) or `createCalendar` (anything else) and render the models.
+3. Call `useCalendar` (React or Vue) or `createCalendar` (anything else) and render the models.
 
 ### Date picker
 
@@ -199,6 +202,7 @@ playground ([examples/](examples/)):
 | [Controlled state](examples/controlled/)                     | The app owns date and view in React state; the calendar proposes every change.                   | [open](https://lorof.github.io/day-kit/examples/controlled/)        |
 | [Custom view](examples/custom-view/)                         | A three-day agenda view written with defineFeature, next to the built-in month view.             | [open](https://lorof.github.io/day-kit/examples/custom-view/)       |
 | [Vanilla (no framework)](examples/vanilla/)                  | Core only: a range picker rendered with plain DOM and calendar.subscribe.                        | [open](https://lorof.github.io/day-kit/examples/vanilla/)           |
+| [Date picker (Vue)](examples/vue-date-picker/)               | The classic date picker in Vue: a single-file component with useCalendar.                        | [open](https://lorof.github.io/day-kit/examples/vue-date-picker/)   |
 
 Every code block in this README and in [docs/](docs/) is a file from these examples, and a test fails when
 they drift apart.
@@ -223,6 +227,7 @@ Why things are built the way they are: [design-decisions.md](docs/design-decisio
 | ---------------------- | --------------------------------------------------------------------------- |
 | `@day-kit/core`        | `createCalendar`, views, selection, events, time grid, layout, interactions |
 | `@day-kit/react`       | `useCalendar` and `useCalendarState` for React 19                           |
+| `@day-kit/vue`         | `useCalendar` and `useCalendarState` for Vue 3                              |
 | `@day-kit/date-engine` | Internal date-engine contracts, installed with core. Not for direct use.    |
 
 ## Documentation

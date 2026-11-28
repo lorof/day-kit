@@ -243,3 +243,21 @@ Callbacks never run during render. Callbacks and accessors are read at call time
 **Cost.** The options swap is a deliberate exception to "no mutation in render" (TanStack Table does the
 same). Strict Mode and SSR hydration are tested; concurrent rendering relies on `useSyncExternalStore`
 without a dedicated test. React 18 is not verified.
+
+## Vue adapter
+
+**Decision.** `useCalendar(options)` takes a plain object, a ref or a getter and creates one instance per
+component (or effect scope). It returns a frozen copy of the instance whose methods first read a
+version ref; the calendar's subscription bumps that ref, and so does every options change, which a
+`watch` applies with `setOptions(…, { notify: false })` followed by `commitOptions()`.
+`useCalendarState` is a `shallowRef` updated from the subscription only when the selection changes.
+
+**Why.** Vue tracks reads, not calls: models are plain data computed by the core, so the adapter makes
+every read depend on one version ref instead of making the models reactive (deep reactivity would proxy
+consumer data and break reference equality). A getter is the idiomatic way to pass props and refs as
+options. The watcher runs before the component re-renders, so option-driven transitions and callbacks
+never run during render, the same guarantee as in React.
+
+**Cost.** Any state change invalidates every model read through that calendar; per-model granularity
+would need finer subscriptions. A plain options object is read once, so changing options requires a
+getter or a ref.

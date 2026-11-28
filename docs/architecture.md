@@ -12,7 +12,7 @@ are configurations of one core: the same state, navigation, models and date engi
 ```text
 apps/playground, examples/ (React UI, DOM interaction, dnd-kit)
         │  uses only public APIs
-@day-kit/react (useCalendar, useCalendarState: integration only)
+@day-kit/react, @day-kit/vue (useCalendar, useCalendarState: integration only)
         │
 @day-kit/core (state, features, views, models, selection, events, layout)
         │  DateEngine contract only
@@ -26,7 +26,7 @@ Boundary rules are enforced by ESLint `no-restricted-imports` and by architectur
 - `date-engine` imports nothing from the workspace.
 - Only `packages/date-engine/src/temporal/**` imports temporal-polyfill, and only through the two `*/implementation` entrypoints (see [polyfill entrypoints](design-decisions.md#polyfill-entrypoints)).
 - `core` imports `@day-kit/date-engine` _contracts_ only, never `/temporal*` (except the thin re-export entrypoints `core/src/temporal*.ts`).
-- `core` imports no framework. `react` imports only `@day-kit/core` and `react`.
+- `core` imports no framework. Each adapter (`react`, `vue`) imports only `@day-kit/core` and its own framework.
 - No package's built `.d.ts` mentions Temporal.
 
 ## Date engine
@@ -124,9 +124,12 @@ The pipeline is normalize, index, query, segment, layout (see [event pipeline an
 Interactions produce `EventChangeProposal { eventId, original, proposed, reason }` and go through validation
 hooks. Core never mutates events and never touches the DOM.
 
-## React adapter
+## Framework adapters
 
-`useCalendar(options)` and `useCalendarState(calendar, selector)`. The adapter contains no calendar logic.
+`@day-kit/react` and `@day-kit/vue` export `useCalendar(options)` and `useCalendarState(calendar, selector)`.
+Adapters contain no calendar logic: they create the instance, keep its options in sync and connect its
+subscription to the framework's rendering ([React adapter](design-decisions.md#react-adapter),
+[Vue adapter](design-decisions.md#vue-adapter)).
 
 ## Packaging
 

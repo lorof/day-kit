@@ -24,7 +24,7 @@ rmSync(work, { recursive: true, force: true })
 mkdirSync(tarballs, { recursive: true })
 
 step('pack')
-for (const name of ['date-engine', 'core', 'react']) {
+for (const name of ['date-engine', 'core', 'react', 'vue']) {
   run('pnpm', ['pack', '--pack-destination', tarballs], join(root, 'packages', name))
 }
 const tarball = (name) => {
@@ -45,8 +45,10 @@ writeFileSync(
         '@day-kit/date-engine': tarball('date-engine'),
         '@day-kit/core': tarball('core'),
         '@day-kit/react': tarball('react'),
+        '@day-kit/vue': tarball('vue'),
         react: '19.3.1',
         'react-dom': '19.3.1',
+        vue: '3.5.46',
       },
       devDependencies: {
         '@types/react': '19.3.3',
@@ -67,6 +69,9 @@ run('node', ['src/ssr-core.mjs'])
 
 step('react SSR (adapter)')
 run('node', ['src/ssr-react.mjs'])
+
+step('vue SSR (adapter)')
+run('node', ['src/ssr-vue.mjs'])
 
 step('typescript consumers')
 for (const [moduleResolution, module] of [
@@ -166,6 +171,10 @@ expect(
   !reactDist.includes('__SECRET_INTERNALS') && reactDist.length < 8_000,
   '@day-kit/react must not bundle react',
 )
+
+const vueDist = readFileSync(join(work, 'node_modules/@day-kit/vue/dist/index.js'), 'utf8')
+expect(/from ["']vue["']/.test(vueDist), '@day-kit/vue must import vue as an external')
+expect(vueDist.length < 8_000, '@day-kit/vue must not bundle vue')
 
 writeFileSync(join(work, 'results.json'), JSON.stringify(results, null, 2))
 if (failures.length > 0) {
