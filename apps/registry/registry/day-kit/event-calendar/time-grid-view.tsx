@@ -12,6 +12,7 @@ import { useDraggable, useDroppable } from '@dnd-kit/react'
 import { useRef, type PointerEvent, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { EventChip, eventColors } from '@/registry/day-kit/event-calendar/event-chip'
+import { SecondaryDates } from '@/registry/day-kit/event-calendar/secondary-dates'
 import type {
   CalendarEvent,
   EventCalendarInstance,
@@ -269,6 +270,7 @@ export function TimeGridView(props: {
             >
               {day.label}
             </div>
+            <SecondaryDates day={day} className="items-center" />
           </div>
         ))}
       </div>

@@ -11,6 +11,7 @@ import {
   type CalendarSystem,
   type EventChangeProposal,
   type EventCreateProposal,
+  type SecondaryCalendarOption,
   type ValidationResult,
 } from '@day-kit/core'
 // All 16 calendar systems. For Gregorian only, use createGregorianDateEngine from
@@ -52,6 +53,8 @@ export interface EventCalendarOptions {
   readonly timeZone?: string | undefined
   readonly locale?: string | undefined
   readonly calendarSystem?: CalendarSystem | undefined
+  /** Calendars shown under each day, e.g. `['hebrew']` or `[{ calendarSystem: 'chinese', locale: 'zh-CN' }]`. */
+  readonly secondaryCalendars?: readonly SecondaryCalendarOption[] | undefined
   readonly defaultView?: EventCalendarView | undefined
   /** The date shown first. Defaults to today. */
   readonly defaultDate?: Date | undefined
@@ -79,6 +82,7 @@ export function useEventCalendar(options: EventCalendarOptions): EventCalendarIn
     timeZone: options.timeZone ?? browserTimeZone,
     locale: options.locale,
     calendarSystem: options.calendarSystem,
+    secondaryCalendars: options.secondaryCalendars,
     initialState: {
       view: options.defaultView ?? 'week',
       ...(options.defaultDate === undefined ? {} : { date: options.defaultDate }),

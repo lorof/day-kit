@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { EventChip } from '@/registry/day-kit/event-calendar/event-chip'
+import { SecondaryDates } from '@/registry/day-kit/event-calendar/secondary-dates'
 import type {
   CalendarEvent,
   EventCalendarInstance,
@@ -32,7 +33,7 @@ function DayCellTarget(props: {
     <div
       ref={ref}
       className={cn(
-        'border-border flex justify-end border-s p-1 first:border-s-0',
+        'border-border flex flex-col items-end border-s p-1 first:border-s-0',
         day.isOutsideMonth && 'bg-muted/40 text-muted-foreground',
         isDropTarget && 'bg-primary/5',
       )}
@@ -54,6 +55,7 @@ function DayCellTarget(props: {
       >
         {day.label}
       </button>
+      <SecondaryDates day={day} className="items-end px-1" />
     </div>
   )
 }
@@ -195,10 +197,14 @@ function Week(props: {
   const preview = calendar.getPreviewInRow(week.days)
   // The drag preview overlays the target days and never adds a lane: no layout shift.
   const lanes = layout.laneCount
+  const secondaryCount = week.days[0]?.secondary.length ?? 0
   return (
     <div
       className="border-border grid min-h-24 grid-cols-7 border-t"
-      style={{ gridTemplateRows: `2rem repeat(${String(lanes)}, 1.5rem) 1.5rem` }}
+      style={{
+        // The day-number row grows by one line per secondary calendar, so events never cover it.
+        gridTemplateRows: `${String(2 + 0.75 * secondaryCount)}rem repeat(${String(lanes)}, 1.5rem) 1.5rem`,
+      }}
     >
       {week.days.map((day, column) => (
         <DayCellTarget key={day.id} calendar={calendar} day={day} column={column} />

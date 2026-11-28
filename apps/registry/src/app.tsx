@@ -73,9 +73,12 @@ export function App(): ReactNode {
   const [events, setEvents] = useState(() => sampleEvents(new Date()))
   const [zone, setZone] = useState(browserZone)
   const [calendarId, setCalendarId] = useState('gregory')
+  const [secondaryId, setSecondaryId] = useState('none')
   const [start, setStart] = useState<{ date: Date; key: number } | undefined>(undefined)
   const [last, setLast] = useState('Drag an event, resize it, or drag on an empty slot.')
   const setup = calendars.find((item) => item.id === calendarId) ?? calendars[0]
+  // The second calendar keeps its own native locale ("6日", "٥"), whatever the primary one is.
+  const secondary = calendars.find((item) => item.id === secondaryId && item.id !== calendarId)
 
   const update = (id: string, change: Partial<CalendarEvent>) => {
     setEvents((current) =>
@@ -128,6 +131,23 @@ export function App(): ReactNode {
               </SelectContent>
             </Select>
           </Field>
+          <Field label="Second calendar">
+            <Select value={secondaryId} onValueChange={setSecondaryId}>
+              <SelectTrigger className="w-56">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">None</SelectItem>
+                {calendars
+                  .filter((item) => item.id !== calendarId)
+                  .map((item) => (
+                    <SelectItem key={item.id} value={item.id}>
+                      {item.label}
+                    </SelectItem>
+                  ))}
+              </SelectContent>
+            </Select>
+          </Field>
           <Button
             variant="outline"
             onClick={() => {
@@ -146,6 +166,11 @@ export function App(): ReactNode {
           timeZone={zone}
           calendarSystem={setup?.system}
           locale={setup?.locale}
+          secondaryCalendars={
+            secondary === undefined
+              ? undefined
+              : [{ calendarSystem: secondary.system, locale: secondary.locale }]
+          }
           defaultDate={start?.date}
           validateEventChange={(change) =>
             change.proposed.end.getTime() - change.proposed.start.getTime() <= 4 * 3_600_000 ||
