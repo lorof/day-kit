@@ -27,7 +27,7 @@ import { createKeyedMemo, createMemo } from '../utils/memo'
 import { createViewSlice, dateSlice } from './core-slices'
 import { createCalendarContext } from './create-context'
 import { createNavigation, requireView } from './navigation'
-import { resolveSettings } from './settings'
+import { resolveSettings, secondaryCalendarsKey } from './settings'
 
 type AnyOptions = CalendarCoreOptions<PublicState, string, SelectionMode> & {
   readonly features: readonly AnyCalendarFeature[]
@@ -118,6 +118,7 @@ export function createCalendar<
         options.maxRangeLength,
         options.maxSelections,
         options.rangeDisabledPolicy,
+        secondaryCalendarsKey(options),
       ] as const,
     () => resolveSettings(engine, options),
   )

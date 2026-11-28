@@ -115,6 +115,38 @@ Labels come at three levels. You never need a table of formats per locale:
    `dayOfWeek`, `era`, `eraYear`, `inLeapYear` and `monthsInYear`. For example, `day.fields.day` is the day
    number without the "日" that `ja-JP` adds to `day.label`.
 
+### Secondary calendars
+
+Show the same day in other calendar systems next to the primary one, like the "alternate calendar" of
+Google and Apple Calendar: the Gregorian "15" with the Hebrew or Hijri date below it.
+
+```ts
+createCalendar({
+  dateEngine,
+  features: [monthViewFeature],
+  calendarSystem: 'gregory',
+  locale: 'en-US',
+  secondaryCalendars: [
+    'hebrew', // labels in `locale`
+    { calendarSystem: 'chinese', locale: 'zh-CN' }, // its own locale
+    { calendarSystem: 'islamic-umalqura', locale: 'ar-SA', dayAdjustment: -1 },
+  ],
+})
+```
+
+- Every day cell gets `secondary`, one `SecondaryDay` per calendar in option order: `calendarSystem`,
+  `fields`, `label` (day number), `monthLabel`, `fullLabel` and `isFirstDayOfMonth` (where calendars
+  usually show the month name). Month models get `secondaryLabels`, the months each calendar spans
+  ("Adar I – Adar II 5784").
+- Any supported calendar system works; the engine must support it (`CalendarSystemNotSupportedError`
+  otherwise). A calendar cannot be listed twice or repeat the primary one.
+- `dayAdjustment` shifts that calendar's date by whole days, e.g. `-1` when a Hijri month began a day
+  later than calculated after moon sighting.
+- Display only: selection, navigation, bounds and events always use the primary calendar. An inline
+  array with the same content does not recompute models.
+- Labels come from `Intl`. Traditional names that `Intl` does not produce (such as Chinese lunar day
+  names, 初一 to 三十) can be built from `fields`.
+
 #### Formatting with your own library
 
 Every date in the models is a plain `Date`, so you can format it with dayjs, date-fns, Luxon or your own

@@ -3,6 +3,7 @@ import { pointerIntersection } from '@dnd-kit/collision'
 import { useDraggable, useDroppable } from '@dnd-kit/react'
 import { useState, type ReactNode } from 'react'
 import { EventChip } from '../components/event-chip'
+import { SecondaryDates } from '../components/secondary-dates'
 import type { PlaygroundCalendar } from '../utils/calendar-setup'
 import { cn } from '../utils/cn'
 import type { PlaygroundEvent } from '../utils/playground-event'
@@ -46,6 +47,7 @@ function DayCellTarget(props: {
       >
         {day.label}
       </span>
+      <SecondaryDates day={day} className="ms-1 mt-0.5" />
     </button>
   )
 }
@@ -195,10 +197,14 @@ function WeekEvents(props: {
   const preview = calendar.getPreviewInRow(week.days)
   // The preview overlays the target days; it never adds a lane (no layout shift while dragging).
   const lanes = layout.laneCount
+  const secondaryCount = week.days[0]?.secondary.length ?? 0
   return (
     <div
       className="grid min-h-24 grid-cols-7 border-t border-zinc-200 dark:border-zinc-800"
-      style={{ gridTemplateRows: `1.75rem repeat(${String(lanes)}, 1.4rem) 1.25rem` }}
+      style={{
+        // The day-number row grows by one line per secondary calendar, so events never cover it.
+        gridTemplateRows: `${String(1.75 + 0.75 * secondaryCount)}rem repeat(${String(lanes)}, 1.4rem) 1.25rem`,
+      }}
     >
       {week.days.map((day, column) => (
         <DayCellTarget key={day.id} calendar={calendar} day={day} column={column} />

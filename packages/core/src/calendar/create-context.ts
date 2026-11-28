@@ -11,7 +11,12 @@ import {
 } from '@day-kit/date-engine'
 import type { CalendarStore } from '../state/calendar-store'
 import type { Clock } from '../types/clock'
-import type { CalendarContext, DayDate, SelectionServices } from '../types/context-types'
+import type {
+  CalendarContext,
+  DayDate,
+  FormatTarget,
+  SelectionServices,
+} from '../types/context-types'
 import type { AnyCalendarFeature } from '../types/feature-types'
 import type { VisibleRange } from '../types/model-types'
 import type { CalendarSettings } from '../types/settings-types'
@@ -73,8 +78,11 @@ export function createCalendarContext(config: ContextConfig): CalendarContext {
     return value
   }
 
-  function getFormatter(format: CalendarDateFormatOptions): CalendarDateFormatter {
-    const { locale, calendarSystem } = getSettings()
+  function getFormatter(
+    format: CalendarDateFormatOptions,
+    as?: FormatTarget,
+  ): CalendarDateFormatter {
+    const { locale, calendarSystem } = as ?? getSettings()
     const key = `${locale}|${calendarSystem}|${JSON.stringify(format)}`
     let formatter = formatters.get(key)
     if (formatter === undefined) {
@@ -104,9 +112,9 @@ export function createCalendarContext(config: ContextConfig): CalendarContext {
     getAnchor,
     getToday,
     getDayDate,
-    formatDate: (day, format) => getFormatter(format).format(day),
+    formatDate: (day, format, as) => getFormatter(format, as).format(day),
     formatInstant,
-    formatDateRange: (start, end, format) => getFormatter(format).formatRange(start, end),
+    formatDateRange: (start, end, format, as) => getFormatter(format, as).formatRange(start, end),
     goToDay: (day) => {
       config.goToDay(day)
     },

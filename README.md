@@ -25,7 +25,8 @@ that cross disabled days, and a hover preview while a range is open.
 **16 calendar systems.** `gregory`, `iso8601`, `buddhist`, `chinese`, `coptic`, `dangi`, `ethiopic`,
 `ethioaa`, `hebrew`, `indian`, `islamic-civil`, `islamic-tbla`, `islamic-umalqura`, `japanese`, `persian`
 and `roc`. Leap months (Hebrew Adar I, Chinese M06L), 13-month years and eras that change mid-year
-(Japanese Reiwa) are handled by calendar arithmetic, never by Gregorian approximations
+(Japanese Reiwa) are handled by calendar arithmetic, never by Gregorian approximations. Show any of them
+next to the primary calendar in every day cell with `secondaryCalendars`
 ([calendar-systems.md](docs/calendar-systems.md)).
 
 **Localization.** Labels come from `Intl` in the configured locale and calendar. The first day of the

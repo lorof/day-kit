@@ -118,6 +118,17 @@ function decorateMonth(context: MonthContext, structure: MonthStructure): MonthM
         monthsInYear: fields.monthsInYear,
         label: context.formatDate(structure.period.start, { year: 'numeric', month: 'long' }),
         monthLabel: context.formatDate(structure.period.start, { month: 'long' }),
+        secondaryLabels: settings.secondaryCalendars.map((secondary) => {
+          const { engine } = context
+          const shift = (day: CalendarDate) => engine.add(day, { days: secondary.dayAdjustment })
+          const last = engine.add(structure.period.end, { days: -1 })
+          return context.formatDateRange(
+            shift(structure.period.start),
+            shift(last),
+            { month: 'long', year: 'numeric' },
+            secondary,
+          )
+        }),
         weekdays: getWeekdayHeaders(context),
         weeks,
       }

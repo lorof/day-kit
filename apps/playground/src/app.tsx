@@ -89,6 +89,15 @@ export function App(): ReactNode {
     dateEngine,
     features: playgroundFeatures,
     calendarSystem: config.calendarSystem,
+    secondaryCalendars:
+      config.secondaryCalendar === 'none' || config.secondaryCalendar === config.calendarSystem
+        ? undefined
+        : [
+            {
+              calendarSystem: config.secondaryCalendar,
+              locale: config.secondaryLocale === 'same' ? config.locale : config.secondaryLocale,
+            },
+          ],
     locale: config.locale,
     timeZone: config.timeZone,
     weekStartsOn: toWeekday(config.weekStartsOn),

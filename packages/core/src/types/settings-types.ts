@@ -7,6 +7,13 @@ import type {
   Weekday,
 } from '@day-kit/date-engine'
 
+/** A secondary calendar with defaults applied. */
+export interface ResolvedSecondaryCalendar {
+  readonly calendarSystem: CalendarSystem
+  readonly locale: string
+  readonly dayAdjustment: number
+}
+
 /** Options resolved to effective values (defaults applied, time zone canonicalized). */
 export interface CalendarSettings {
   readonly engine: DateEngine
@@ -17,6 +24,7 @@ export interface CalendarSettings {
   readonly weekendDays: readonly Weekday[]
   readonly minimalDaysInFirstWeek: number
   readonly direction: TextDirection
+  readonly secondaryCalendars: readonly ResolvedSecondaryCalendar[]
   /** Earliest navigable civil day (ISO calendar handle), if constrained. */
   readonly minDay: CalendarDate | undefined
   /** Latest navigable civil day (ISO calendar handle), if constrained. */

@@ -13,7 +13,7 @@ import type {
   SelectionGranularity,
   SelectionMode,
 } from '../types/selection-types'
-import type { CalendarSettings } from '../types/settings-types'
+import type { CalendarSettings, ResolvedSecondaryCalendar } from '../types/settings-types'
 
 export const defaultCalendarSystem = 'gregory'
 export const defaultLocale = 'en-US'
@@ -40,6 +40,7 @@ export type SettingsOptions = Pick<
   | 'maxRangeLength'
   | 'maxSelections'
   | 'rangeDisabledPolicy'
+  | 'secondaryCalendars'
 >
 
 const selectionModes: readonly SelectionMode[] = ['none', 'single', 'multiple', 'range']
@@ -81,6 +82,42 @@ function toBoundDay(
 ): CalendarDate | undefined {
   if (date === undefined) return undefined
   return engine.toCalendarDate(instantFromDate(date, label), timeZone, 'iso8601')
+}
+
+function resolveSecondaryCalendars(
+  engine: DateEngine,
+  options: SettingsOptions,
+  primary: string,
+  locale: string,
+): readonly ResolvedSecondaryCalendar[] {
+  const seen = new Set<string>()
+  return (options.secondaryCalendars ?? []).map((entry) => {
+    const spec = typeof entry === 'string' ? { calendarSystem: entry } : entry
+    const calendarSystem = engine.requireCalendarSystem(spec.calendarSystem)
+    if (calendarSystem === primary) {
+      throw new CalendarConfigurationError(
+        `secondaryCalendars must not repeat the primary calendar system "${primary}".`,
+      )
+    }
+    if (seen.has(calendarSystem)) {
+      throw new CalendarConfigurationError(
+        `secondaryCalendars lists "${calendarSystem}" more than once.`,
+      )
+    }
+    seen.add(calendarSystem)
+    const dayAdjustment = spec.dayAdjustment ?? 0
+    if (!Number.isInteger(dayAdjustment)) {
+      throw new CalendarConfigurationError(
+        `dayAdjustment of "${calendarSystem}" must be an integer, received ${String(dayAdjustment)}.`,
+      )
+    }
+    return { calendarSystem, locale: spec.locale ?? locale, dayAdjustment }
+  })
+}
+
+/** A stable dependency key for `secondaryCalendars`, so an inline array does not recompute models. */
+export function secondaryCalendarsKey(options: SettingsOptions): string {
+  return JSON.stringify(options.secondaryCalendars ?? [])
 }
 
 /** Resolves defaults and validates options that affect calendar arithmetic and localization. */
@@ -137,6 +174,7 @@ export function resolveSettings(engine: DateEngine, options: SettingsOptions): C
     weekendDays,
     minimalDaysInFirstWeek,
     direction: getLocaleTextDirection(locale) ?? 'ltr',
+    secondaryCalendars: resolveSecondaryCalendars(engine, options, calendarSystem, locale),
     minDay,
     maxDay,
     selectionMode: oneOf(options.selectionMode, selectionModes, 'none', 'selectionMode'),

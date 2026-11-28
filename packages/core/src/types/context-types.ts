@@ -1,4 +1,5 @@
 import type {
+  CalendarSystem,
   CalendarDate,
   CalendarDateFormatOptions,
   DateEngine,
@@ -49,6 +50,12 @@ export interface SelectionServices {
 }
 
 /** Runtime services shared by core and features. Created once per calendar instance. */
+/** A calendar system and locale to format in, instead of the configured ones. */
+export interface FormatTarget {
+  readonly calendarSystem: CalendarSystem
+  readonly locale: string
+}
+
 export interface CalendarContext<TOptions extends object = object> {
   readonly engine: DateEngine
   /** The latest options. Read lazily; never cache across calls. */
@@ -61,12 +68,20 @@ export interface CalendarContext<TOptions extends object = object> {
   getToday(): CalendarDate
   /** Converts a civil day to its public Date (start of day), cached per day and zone. */
   getDayDate(day: CalendarDate): DayDate
-  /** Formats a calendar date with a cached formatter for the configured locale and calendar. */
-  formatDate(day: CalendarDate, format: CalendarDateFormatOptions): string
+  /**
+   * Formats a calendar date with a cached formatter for the configured locale and calendar, or for
+   * another calendar system and locale (`as`), e.g. a secondary calendar.
+   */
+  formatDate(day: CalendarDate, format: CalendarDateFormatOptions, as?: FormatTarget): string
   /** Formats an instant in the configured calendar, locale and time zone (e.g. slot labels). */
   formatInstant(instant: Instant, format: InstantFormatOptions): string
   /** Formats an inclusive range of calendar dates. */
-  formatDateRange(start: CalendarDate, end: CalendarDate, format: CalendarDateFormatOptions): string
+  formatDateRange(
+    start: CalendarDate,
+    end: CalendarDate,
+    format: CalendarDateFormatOptions,
+    as?: FormatTarget,
+  ): string
   /** Moves the active date to `day` (clamped to bounds), as `goToDate` does. */
   goToDay(day: CalendarDate): void
   /** The visible ranges of the active view. */

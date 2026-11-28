@@ -26,6 +26,20 @@ import type {
 import type { CalendarCoreState, StateChange } from './state-types'
 import type { Updater } from './utility-types'
 
+/** A secondary calendar shown next to the primary one: an id, or an id with its own settings. */
+export type SecondaryCalendarOption =
+  | CalendarSystem
+  | {
+      readonly calendarSystem: CalendarSystem
+      /** Locale of this calendar's labels, e.g. `'zh-CN'` for "6日". Default: `locale`. */
+      readonly locale?: string | undefined
+      /**
+       * Days to shift this calendar's date by, e.g. `-1` when a Hijri month began a day later than
+       * calculated (moon sighting). Display only. Default: 0.
+       */
+      readonly dayAdjustment?: number | undefined
+    }
+
 export interface CalendarLocalizationOptions {
   /** Calendar system used for all arithmetic and labels. Default: `'gregory'`. */
   readonly calendarSystem?: CalendarSystem | undefined
@@ -33,6 +47,11 @@ export interface CalendarLocalizationOptions {
   readonly locale?: string | undefined
   /** IANA time zone that interprets every Date. Default: `'UTC'` (core never reads the host zone). */
   readonly timeZone?: string | undefined
+  /**
+   * Calendar systems shown next to the primary one in every day cell (`day.secondary`) and month
+   * (`secondaryLabels`), in this order. Display only. The engine must support them.
+   */
+  readonly secondaryCalendars?: readonly SecondaryCalendarOption[] | undefined
 }
 
 export interface CalendarCoreOptions<TState, TView extends string, TMode extends SelectionMode>

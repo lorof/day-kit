@@ -11,6 +11,7 @@ import { pointerIntersection } from '@dnd-kit/collision'
 import { useDraggable, useDroppable } from '@dnd-kit/react'
 import { useRef, type PointerEvent, type ReactNode } from 'react'
 import { EventChip } from '../components/event-chip'
+import { SecondaryDates } from '../components/secondary-dates'
 import type { PlaygroundCalendar } from '../utils/calendar-setup'
 import { cn } from '../utils/cn'
 import { eventColorClasses } from '../utils/playground-event'
@@ -33,6 +34,7 @@ function DayHeader(props: { readonly day: DayCell; readonly weekday: string }): 
     >
       <div className="text-zinc-500 dark:text-zinc-400">{props.weekday}</div>
       <div className="text-base whitespace-nowrap">{props.day.label}</div>
+      <SecondaryDates day={props.day} className="items-center" />
     </div>
   )
 }

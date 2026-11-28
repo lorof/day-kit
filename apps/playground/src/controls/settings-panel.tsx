@@ -1,9 +1,15 @@
 import type { SelectionGranularity, SelectionMode, WeekNumbering } from '@day-kit/core'
 import type { ReactNode } from 'react'
 import { NumberField, Section, SelectField, TextField, ToggleField } from '../components/field'
+import { dateEngine } from '../utils/calendar-setup'
 import { localeOptions, timeZoneOptions, weekdayOptions } from '../utils/catalog'
 import type { EventSorting, PlaygroundConfig, WeekStart } from '../utils/playground-config'
 import type { EventDensity } from '../utils/sample-events'
+
+/** Every calendar system the engine supports, for the "Second calendar" setting. */
+const secondaryCalendarOptions = dateEngine
+  .getSupportedCalendarSystems()
+  .map((calendarSystem) => ({ value: calendarSystem, label: calendarSystem }))
 
 interface SettingsPanelProps {
   readonly config: PlaygroundConfig
@@ -61,6 +67,23 @@ export function SettingsPanel(props: SettingsPanelProps): ReactNode {
           options={localeOptions}
           onChange={set('locale')}
         />
+        <SelectField
+          label="Second calendar"
+          value={config.secondaryCalendar}
+          options={[
+            { value: 'none', label: 'None' },
+            ...secondaryCalendarOptions.filter((option) => option.value !== config.calendarSystem),
+          ]}
+          onChange={set('secondaryCalendar')}
+        />
+        {config.secondaryCalendar === 'none' ? null : (
+          <SelectField
+            label="Second calendar locale"
+            value={config.secondaryLocale}
+            options={[{ value: 'same', label: 'Same as locale' }, ...localeOptions]}
+            onChange={set('secondaryLocale')}
+          />
+        )}
         <SelectField
           label="Time zone"
           value={config.timeZone}

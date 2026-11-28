@@ -1,6 +1,7 @@
 import type { CalendarDate, CalendarDateFields } from '@day-kit/date-engine'
 import type { CalendarContext } from '../types/context-types'
-import type { DayCell } from '../types/model-types'
+import type { DayCell, SecondaryDay } from '../types/model-types'
+import type { ResolvedSecondaryCalendar } from '../types/settings-types'
 
 /** Structural facts about a civil day, independent of locale, today and constraints. */
 export interface DayStructure {
@@ -36,6 +37,27 @@ export function isOutsideBounds(
   )
 }
 
+/** The day `day` (a civil day) as shown in a secondary calendar, with its day adjustment. */
+export function secondaryDay(
+  context: CalendarContext,
+  day: CalendarDate,
+  secondary: ResolvedSecondaryCalendar,
+): SecondaryDay {
+  const { engine } = context
+  const shifted =
+    secondary.dayAdjustment === 0 ? day : engine.add(day, { days: secondary.dayAdjustment })
+  const date = engine.withCalendar(shifted, secondary.calendarSystem)
+  const fields = engine.getDateFields(date)
+  return {
+    calendarSystem: secondary.calendarSystem,
+    fields,
+    label: context.formatDate(date, { day: 'numeric' }, secondary),
+    monthLabel: context.formatDate(date, { month: 'long' }, secondary),
+    fullLabel: context.formatDate(date, { dateStyle: 'full' }, secondary),
+    isFirstDayOfMonth: fields.day === 1,
+  }
+}
+
 /** Builds a public day cell: Dates, localized labels and status flags. */
 export function decorateDay(
   context: CalendarContext,
@@ -44,7 +66,7 @@ export function decorateDay(
   input: DayDecorationInput,
 ): DayCell {
   const { date } = context.getDayDate(structure.day)
-  const { weekendDays } = context.getSettings()
+  const { weekendDays, secondaryCalendars } = context.getSettings()
   const flags = context.selection.getFlags(structure.day)
   const day = structure.day
   return {
@@ -54,6 +76,7 @@ export function decorateDay(
     fields: structure.fields,
     label: context.formatDate(structure.day, { day: 'numeric' }),
     fullLabel: context.formatDate(structure.day, { dateStyle: 'full' }),
+    secondary: secondaryCalendars.map((secondary) => secondaryDay(context, day, secondary)),
     isToday: structure.dayKey === input.todayKey,
     isWeekend: weekendDays.includes(structure.fields.dayOfWeek),
     isOutsideMonth: structure.isOutsideMonth,

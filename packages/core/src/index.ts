@@ -118,6 +118,7 @@ export type {
   CalendarCoreApi,
   CalendarCoreOptions,
   CalendarLocalizationOptions,
+  SecondaryCalendarOption,
   CalendarOptions,
   CalendarParams,
   CalendarStateOf,
@@ -154,6 +155,7 @@ export type {
 export type {
   DateRange,
   DayCell,
+  SecondaryDay,
   DayModel,
   EraSpan,
   MonthCell,

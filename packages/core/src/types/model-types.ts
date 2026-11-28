@@ -42,6 +42,28 @@ export interface WeekNumber {
 }
 
 /** A civil day in a rendered grid. */
+/**
+ * The same civil day in a secondary calendar system (`secondaryCalendars`), for showing it next to
+ * the primary date: "15" with "5" or "6日" below it. Only for display; selection, navigation
+ * and events always use the primary calendar.
+ */
+export interface SecondaryDay {
+  readonly calendarSystem: CalendarSystem
+  /** Calendar-specific fields of the (adjusted) day in this calendar system. */
+  readonly fields: CalendarDateFields
+  /**
+   * Localized day number from `Intl`: "6", "6日", "٥". Traditional names (such as Chinese lunar day
+   * names) are not part of `Intl`; build them from `fields.day` if you need them.
+   */
+  readonly label: string
+  /** Localized month name: "Adar II", "六月". */
+  readonly monthLabel: string
+  /** Localized full date, e.g. for titles. */
+  readonly fullLabel: string
+  /** The first day of a month in this calendar: where calendars usually show the month name. */
+  readonly isFirstDayOfMonth: boolean
+}
+
 export interface DayCell {
   /** Rendered-cell identity: unique per grid (a day can appear in two month grids). */
   readonly id: string
@@ -54,6 +76,8 @@ export interface DayCell {
   readonly label: string
   /** Localized full date, suitable for accessible names. */
   readonly fullLabel: string
+  /** The day in each secondary calendar, in `secondaryCalendars` order (empty without them). */
+  readonly secondary: readonly SecondaryDay[]
   readonly isToday: boolean
   readonly isWeekend: boolean
   readonly isOutsideMonth: boolean
@@ -97,6 +121,11 @@ export interface MonthModel {
   readonly label: string
   /** Localized month name. */
   readonly monthLabel: string
+  /**
+   * The months of each secondary calendar this month spans, in `secondaryCalendars` order, e.g.
+   * "Adar I – Adar II 5784". Empty without secondary calendars.
+   */
+  readonly secondaryLabels: readonly string[]
   readonly weekdays: readonly WeekdayHeader[]
   readonly weeks: readonly WeekRow[]
 }

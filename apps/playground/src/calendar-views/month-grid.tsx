@@ -1,6 +1,7 @@
 import type { DayCell, MonthModel } from '@day-kit/core'
 import type { ReactNode } from 'react'
 import type { PlaygroundCalendar } from '../utils/calendar-setup'
+import { SecondaryDates } from '../components/secondary-dates'
 import { cn } from '../utils/cn'
 import { isAwaitingRangeEnd } from '../utils/range-preview'
 
@@ -94,7 +95,10 @@ export function MonthGrid(props: MonthGridProps): ReactNode {
                 : undefined
             }
           >
-            {day.label}
+            <span className="flex flex-col items-center">
+              {day.label}
+              <SecondaryDates day={day} className="items-center" />
+            </span>
           </button>
         )),
       ])}

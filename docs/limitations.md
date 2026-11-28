@@ -12,6 +12,8 @@
   `FormattingNotSupportedError` rather than showing another calendar's labels.
 - **Browser `Intl` bugs.** Chromium lacks some `dateStyle` patterns (Hebrew `full` is worked around), and
   `islamic-umalqura` formatting has a known Chromium-on-Android bug.
+- **Day adjustment only for secondary calendars.** `dayAdjustment` (for example for Hijri months that
+  begin by moon sighting) applies to `secondaryCalendars`, not to the primary calendar.
 - **Week numbers.** Only `iso8601` has calendar-specific week numbers. Other calendars use ISO or locale
   week numbering (`weekNumbering`).
 - **Range.** Dates are limited to the `Date` range (±8.64e15 ms); leaving it throws `DateRangeError`

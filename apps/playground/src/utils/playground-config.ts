@@ -13,6 +13,10 @@ export type EventSorting = 'default' | 'title'
 export interface PlaygroundConfig {
   readonly calendarSystem: CalendarSystem
   readonly locale: string
+  /** A secondary calendar shown under each day, or `'none'`. */
+  readonly secondaryCalendar: CalendarSystem | 'none'
+  /** Locale of the secondary calendar's labels; `'same'` uses `locale`. */
+  readonly secondaryLocale: string
   readonly timeZone: string
   readonly weekStartsOn: WeekStart
   readonly workweek: boolean
@@ -55,6 +59,8 @@ export interface PlaygroundConfig {
 export const initialConfig: PlaygroundConfig = {
   calendarSystem: 'gregory',
   locale: 'en-US',
+  secondaryCalendar: 'none',
+  secondaryLocale: 'same',
   timeZone: browserTimeZone,
   weekStartsOn: 'locale',
   workweek: false,
