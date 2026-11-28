@@ -286,6 +286,9 @@ importers:
       '@day-kit/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@day-kit/gantt':
+        specifier: workspace:*
+        version: link:../../packages/gantt
       '@day-kit/react':
         specifier: workspace:*
         version: link:../../packages/react
@@ -709,6 +712,12 @@ importers:
       temporal-polyfill:
         specifier: 1.0.8
         version: 1.0.8
+
+  packages/gantt:
+    dependencies:
+      '@day-kit/core':
+        specifier: workspace:*
+        version: link:../core
 
   packages/react:
     dependencies:

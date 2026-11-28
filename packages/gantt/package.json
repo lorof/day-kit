@@ -1,0 +1,50 @@
+{
+  "name": "@day-kit/gantt",
+  "version": "1.6.0",
+  "description": "Gantt chart logic on top of @day-kit/core: task trees, dependencies, critical path, cascading reschedules and dependency arrows.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lorof/day-kit.git",
+    "directory": "packages/gantt"
+  },
+  "homepage": "https://github.com/lorof/day-kit#readme",
+  "bugs": {
+    "url": "https://github.com/lorof/day-kit/issues"
+  },
+  "keywords": [
+    "calendar",
+    "gantt",
+    "timeline",
+    "scheduling",
+    "critical-path",
+    "headless"
+  ],
+  "engines": {
+    "node": ">=20.19"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "@day-kit/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@day-kit/core": "workspace:*"
+  },
+  "devDependencies": {}
+}

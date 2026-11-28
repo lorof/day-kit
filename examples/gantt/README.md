@@ -1,6 +1,6 @@
 # Gantt chart
 
-A Gantt chart without dependencies: tasks on a timeline in any calendar, with move and resize by pointer (interaction sessions, no DnD library).
+A Gantt chart with @day-kit/gantt: phases that collapse, dependency arrows, the critical path, and successors pushed later as you drag (no DnD library).
 
 ```sh
 pnpm install

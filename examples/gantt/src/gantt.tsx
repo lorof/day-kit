@@ -2,22 +2,32 @@ import {
   eventInteractionsFeature,
   eventsFeature,
   timelineFeature,
-  timelineLayoutFeature,
   type EventChangeProposal,
+  type EventTiming,
   type InteractionSession,
   type TimelineScale,
 } from '@day-kit/core'
 import { createTemporalDateEngine } from '@day-kit/core/temporal'
+import { dependencyPath, ganttFeature, type TaskDependency } from '@day-kit/gantt'
 import { useCalendar } from '@day-kit/react'
 import { useRef, type PointerEvent, type ReactNode } from 'react'
 
-/** Your task shape: { id, start, end, allDay } needs no accessors. */
+/** Your task shape: { id, start, end, allDay } needs no accessors; the rest is read by options. */
 export interface Task {
   readonly id: string
   readonly title: string
   readonly start: Date
   readonly end: Date
   readonly allDay: true
+  /** The parent task (a phase). Parent dates roll up from their children. */
+  readonly parent?: string
+  readonly after?: readonly TaskDependency[]
+}
+
+/** One change to apply: the dragged task, then the tasks the cascade moved. */
+export interface TaskChange {
+  readonly eventId: string
+  readonly proposed: EventTiming
 }
 
 const dateEngine = createTemporalDateEngine()
@@ -25,7 +35,7 @@ const tasks = eventsFeature<Task>()
 const features = [
   timelineFeature,
   tasks,
-  timelineLayoutFeature(tasks),
+  ganttFeature(tasks),
   eventInteractionsFeature(tasks),
 ] as const
 
@@ -39,7 +49,9 @@ export function Gantt(props: {
   readonly tasks: readonly Task[]
   readonly scale: Exclude<TimelineScale, 'hour'>
   readonly timeZone: string
-  readonly onTaskChange: (change: EventChangeProposal<Task>) => void
+  /** Push successors later when a task moves. Off: broken dependencies are shown in red. */
+  readonly cascade: boolean
+  readonly onTasksChange: (changes: readonly TaskChange[]) => void
 }): ReactNode {
   const calendar = useCalendar({
     dateEngine,
@@ -50,9 +62,16 @@ export function Gantt(props: {
     timelineScale: props.scale,
     timelineLength: { day: 42, week: 16, month: 12 }[props.scale],
     events: props.tasks,
-    onEventChange: props.onTaskChange,
+    getTaskParentId: (task) => task.parent,
+    getTaskDependencies: (task) => task.after,
+    onEventChange: (change) => {
+      // The cascade is a proposal: apply it together with the change, or leave it.
+      const follow = props.cascade ? calendar.planCascade(change) : []
+      props.onTasksChange([change, ...follow])
+    },
   })
   const timeline = calendar.getTimeline()
+  const rows = calendar.getGanttRows()
   const unit = dayWidth[props.scale]
   const axis = useRef<HTMLDivElement>(null)
   const drag = useRef<{ session: Session; grab: number } | undefined>(undefined)
@@ -85,6 +104,8 @@ export function Gantt(props: {
 
   const preview = calendar.getState().interactionPreview
   const today = calendar.getTimelinePosition(new Date())
+  const clip = (date: Date) =>
+    Math.min(Math.max(calendar.getTimelinePosition(date), 0), timeline.length)
 
   return (
     <div className="gantt">
@@ -103,9 +124,19 @@ export function Gantt(props: {
       <div className="frame">
         <div className="names">
           <div className="header-cell" style={{ height: 2 * rowHeight }} />
-          {props.tasks.map((task) => (
-            <div key={task.id} className="name" style={{ height: rowHeight }}>
-              {task.title}
+          {rows.map((row) => (
+            <div
+              key={row.id}
+              className="name"
+              data-parent={row.hasChildren || undefined}
+              style={{ height: rowHeight, paddingInlineStart: 10 + row.depth * 16 }}
+            >
+              {row.hasChildren ? (
+                <button type="button" className="toggle" onClick={row.toggle}>
+                  {row.isCollapsed ? '▸' : '▾'}
+                </button>
+              ) : null}
+              {row.task.original.title}
             </div>
           ))}
         </div>
@@ -145,35 +176,46 @@ export function Gantt(props: {
                 </div>
               ))}
             </div>
-            {props.tasks.map((task) => {
-              // One task per row: lay out just this task.
-              const [bar] = calendar.getTimelineLayout({
-                filter: (event) => event.id === task.id,
-              }).placements
-              const ghost = preview?.eventId === task.id ? preview : undefined
+            {rows.map((row) => {
+              const from = calendar.getTimelinePosition(row.start)
+              const to = calendar.getTimelinePosition(row.end)
+              const visible = to > 0 && from < timeline.length
+              const ghost = preview?.eventId === row.id ? preview : undefined
+              const critical = calendar.getTaskSchedule(row.id)?.isCritical === true
               return (
-                <div key={task.id} className="row" style={{ height: rowHeight }}>
-                  {bar === undefined ? null : (
+                <div key={row.id} className="row" style={{ height: rowHeight }}>
+                  {visible && row.hasChildren ? (
+                    // A phase: its dates are its children's, so it is not dragged itself.
+                    <div
+                      className="summary"
+                      style={{
+                        insetInlineStart: clip(row.start) * unit,
+                        width: (clip(row.end) - clip(row.start)) * unit,
+                      }}
+                    />
+                  ) : null}
+                  {visible && !row.hasChildren ? (
                     <div
                       className="bar"
+                      data-critical={critical || undefined}
                       data-dragging={ghost === undefined ? undefined : true}
                       style={{
-                        insetInlineStart: bar.startPosition * unit,
-                        width: Math.max((bar.endPosition - bar.startPosition) * unit, 4),
+                        insetInlineStart: clip(row.start) * unit,
+                        width: Math.max((clip(row.end) - clip(row.start)) * unit, 4),
                       }}
                       onPointerDown={(event) => {
-                        start(event, task.id, 'move', positionAt(event) - bar.startPosition)
+                        start(event, row.id, 'move', positionAt(event) - from)
                       }}
                     >
-                      <span>{task.title}</span>
+                      <span>{row.task.original.title}</span>
                       <div
                         className="resize"
                         onPointerDown={(event) => {
-                          start(event, task.id, 'end', 0)
+                          start(event, row.id, 'end', 0)
                         }}
                       />
                     </div>
-                  )}
+                  ) : null}
                   {ghost === undefined ? null : (
                     <div
                       className="ghost"
@@ -190,6 +232,36 @@ export function Gantt(props: {
                 </div>
               )
             })}
+            <svg
+              className="links"
+              width={timeline.length * unit}
+              height={rows.length * rowHeight}
+              style={{ top: 2 * rowHeight }}
+            >
+              <defs>
+                <marker
+                  id="arrow"
+                  viewBox="0 0 8 8"
+                  refX="7"
+                  refY="4"
+                  markerWidth="6"
+                  markerHeight="6"
+                  orient="auto-start-reverse"
+                >
+                  <path d="M 0 0 L 8 4 L 0 8 z" fill="context-stroke" />
+                </marker>
+              </defs>
+              {calendar.getDependencyLinks().map((link) => (
+                <path
+                  key={link.id}
+                  className="link"
+                  data-critical={link.isCritical || undefined}
+                  data-violated={link.isViolated || undefined}
+                  d={dependencyPath(link, { unitWidth: unit, rowHeight })}
+                  markerEnd="url(#arrow)"
+                />
+              ))}
+            </svg>
             {today < 0 || today > timeline.length ? null : (
               <div className="today" style={{ insetInlineStart: today * unit }} />
             )}

@@ -2,7 +2,7 @@
   "name": "@day-kit/example-gantt",
   "private": true,
   "type": "module",
-  "description": "A Gantt chart without dependencies: tasks on a timeline in any calendar, with move and resize by pointer (interaction sessions, no DnD library).",
+  "description": "A Gantt chart with @day-kit/gantt: phases that collapse, dependency arrows, the critical path, and successors pushed later as you drag (no DnD library).",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@day-kit/core": "workspace:*",
+    "@day-kit/gantt": "workspace:*",
     "@day-kit/react": "workspace:*",
     "react": "19.3.1",
     "react-dom": "19.3.1"

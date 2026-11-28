@@ -7,6 +7,7 @@ import {
   type RangeSelection,
 } from '@day-kit/core'
 import { createTemporalDateEngine } from '@day-kit/core/temporal'
+import { dependencyPoints, ganttFeature, type GanttRow } from '@day-kit/gantt'
 import { useCalendar } from '@day-kit/react'
 import { createSvelteCalendar } from '@day-kit/svelte'
 import { useCalendar as useVueCalendar } from '@day-kit/vue'
@@ -49,3 +50,7 @@ export function svelteGetterInference(): 'month' {
     features: [monthViewFeature] as const,
   })).getView()
 }
+
+export const gantt: typeof ganttFeature = ganttFeature
+export const points: typeof dependencyPoints = dependencyPoints
+export type Row = GanttRow<{ readonly id: string; readonly start: Date }>

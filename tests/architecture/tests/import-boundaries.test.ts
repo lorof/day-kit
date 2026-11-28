@@ -40,6 +40,7 @@ function check(file: string, specifier: string): string | undefined {
     if (frameworks.test(specifier)) return 'framework import in core'
     if (adapters.some((name) => packageOf(`@day-kit/${name}`).test(specifier)))
       return 'core imports a framework adapter'
+    if (packageOf('@day-kit/gantt').test(specifier)) return 'core imports gantt'
     const isEngineImplementation = /^@day-kit\/date-engine\/temporal/.test(specifier)
     const isReexportEntry =
       file === 'packages/core/src/temporal.ts' || file === 'packages/core/src/temporal-gregorian.ts'
@@ -53,6 +54,12 @@ function check(file: string, specifier: string): string | undefined {
     if (framework !== undefined && !framework.startsWith(adapter)) {
       return `${adapter} adapter imports another framework`
     }
+  }
+
+  if (file.startsWith('packages/gantt/src/')) {
+    if (frameworks.test(specifier)) return 'framework import in gantt'
+    if (/^@day-kit\//.test(specifier) && specifier !== '@day-kit/core')
+      return 'gantt talks to @day-kit/core only'
   }
 
   if (file.startsWith('apps/playground/')) {
@@ -88,6 +95,10 @@ describe('import boundaries', () => {
     expect(check('packages/core/src/temporal.ts', '@day-kit/date-engine/temporal')).toBeUndefined()
     expect(check('packages/core/src/x.ts', '@day-kit/date-engine')).toBeUndefined()
     expect(check('packages/core/src/x.ts', '@day-kit/vue')).toBeDefined()
+    expect(check('packages/core/src/x.ts', '@day-kit/gantt')).toBeDefined()
+    expect(check('packages/gantt/src/x.ts', '@day-kit/core')).toBeUndefined()
+    expect(check('packages/gantt/src/x.ts', '@day-kit/date-engine')).toBeDefined()
+    expect(check('packages/gantt/src/x.ts', 'react')).toBeDefined()
     expect(check('packages/vue/src/x.ts', '@day-kit/date-engine')).toBeDefined()
     expect(check('packages/vue/src/x.ts', 'react')).toBeDefined()
     expect(check('packages/vue/src/x.ts', 'vue')).toBeUndefined()

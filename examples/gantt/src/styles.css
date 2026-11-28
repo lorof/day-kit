@@ -190,6 +190,59 @@ button:disabled {
   cursor: grab;
 }
 
+.bar[data-critical] {
+  background: color-mix(in srgb, var(--accent) 60%, black);
+}
+
+.summary {
+  position: absolute;
+  top: 13px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--muted);
+  pointer-events: none;
+}
+
+.name[data-parent] {
+  font-weight: 600;
+}
+
+.toggle {
+  border: none;
+  padding: 0;
+  width: 16px;
+  margin-inline-start: -16px;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: 8px;
+  font-size: 0.9rem;
+}
+
+.links {
+  position: absolute;
+  inset-inline-start: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.link {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+
+.link[data-critical] {
+  stroke: color-mix(in srgb, var(--accent) 60%, black);
+}
+
+.link[data-violated] {
+  stroke: #e11d48;
+}
+
 .bar[data-dragging] {
   opacity: 0.4;
 }

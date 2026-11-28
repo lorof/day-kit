@@ -24,7 +24,7 @@ rmSync(work, { recursive: true, force: true })
 mkdirSync(tarballs, { recursive: true })
 
 step('pack')
-for (const name of ['date-engine', 'core', 'react', 'vue', 'svelte']) {
+for (const name of ['date-engine', 'core', 'react', 'vue', 'svelte', 'gantt']) {
   run('pnpm', ['pack', '--pack-destination', tarballs], join(root, 'packages', name))
 }
 const tarball = (name) => {
@@ -47,6 +47,7 @@ writeFileSync(
         '@day-kit/react': tarball('react'),
         '@day-kit/vue': tarball('vue'),
         '@day-kit/svelte': tarball('svelte'),
+        '@day-kit/gantt': tarball('gantt'),
         react: '19.3.1',
         'react-dom': '19.3.1',
         vue: '3.5.46',
@@ -122,7 +123,7 @@ const otherViewMarkers = [
 ]
 
 const results = []
-for (const name of ['picker', 'scheduler', 'international', 'stub-engine']) {
+for (const name of ['picker', 'scheduler', 'international', 'stub-engine', 'gantt']) {
   const file = join(work, 'dist', `${name}.js`)
   await build({
     input: join(work, 'src', `${name}.ts`),
@@ -194,6 +195,16 @@ expect(
   '@day-kit/svelte must import svelte as an external',
 )
 expect(svelteDist.length < 8_000, '@day-kit/svelte must not bundle svelte')
+
+const ganttDist = readFileSync(join(work, 'node_modules/@day-kit/gantt/dist/index.js'), 'utf8')
+expect(
+  /from ["']@day-kit\/core["']/.test(ganttDist),
+  '@day-kit/gantt must import core as an external',
+)
+expect(
+  ganttDist.length < 40_000 && !ganttDist.includes('function createCalendar'),
+  '@day-kit/gantt must not bundle core',
+)
 
 writeFileSync(join(work, 'results.json'), JSON.stringify(results, null, 2))
 if (failures.length > 0) {

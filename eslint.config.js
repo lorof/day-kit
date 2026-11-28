@@ -98,7 +98,13 @@ export default tseslint.config(
           patterns: [
             temporalBan,
             frameworkBan,
-            upwardBan(['@day-kit/core', '@day-kit/react', '@day-kit/vue', '@day-kit/svelte']),
+            upwardBan([
+              '@day-kit/core',
+              '@day-kit/react',
+              '@day-kit/vue',
+              '@day-kit/svelte',
+              '@day-kit/gantt',
+            ]),
           ],
         },
       ],
@@ -118,7 +124,13 @@ export default tseslint.config(
                 'Use temporal-polyfill/implementation or temporal-polyfill/full/implementation only (design decision: polyfill entrypoints).',
             },
             frameworkBan,
-            upwardBan(['@day-kit/core', '@day-kit/react', '@day-kit/vue', '@day-kit/svelte']),
+            upwardBan([
+              '@day-kit/core',
+              '@day-kit/react',
+              '@day-kit/vue',
+              '@day-kit/svelte',
+              '@day-kit/gantt',
+            ]),
           ],
         },
       ],
@@ -135,7 +147,7 @@ export default tseslint.config(
             temporalBan,
             frameworkBan,
             engineImplementationBan,
-            upwardBan(['@day-kit/react', '@day-kit/vue', '@day-kit/svelte']),
+            upwardBan(['@day-kit/react', '@day-kit/vue', '@day-kit/svelte', '@day-kit/gantt']),
           ],
         },
       ],
@@ -230,6 +242,31 @@ export default tseslint.config(
         },
       ],
     },
+  },
+  // Boundary: gantt (framework-agnostic logic on top of core)
+  {
+    files: ['packages/gantt/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            temporalBan,
+            frameworkBan,
+            {
+              group: ['@day-kit/date-engine', '@day-kit/date-engine/*'],
+              message: 'The gantt package talks to @day-kit/core only.',
+            },
+            upwardBan(['@day-kit/react', '@day-kit/vue', '@day-kit/svelte']),
+          ],
+        },
+      ],
+    },
+  },
+  // Gantt tests create real calendars with the Temporal engine re-exported by core.
+  {
+    files: ['packages/gantt/tests/**'],
+    rules: { 'no-restricted-imports': 'off' },
   },
   // Adapter tests deliberately observe render-phase behaviour (render counters, captured instances).
   {

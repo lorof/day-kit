@@ -11,7 +11,7 @@ interface PackageJson {
   peerDependencies?: Record<string, string>
 }
 
-const packages = ['date-engine', 'core', 'react', 'vue', 'svelte'] as const
+const packages = ['date-engine', 'core', 'react', 'vue', 'svelte', 'gantt'] as const
 
 function readPackageJson(name: string): PackageJson {
   return JSON.parse(readRepoFile(`packages/${name}/package.json`)) as PackageJson

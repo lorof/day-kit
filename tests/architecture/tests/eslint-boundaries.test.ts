@@ -52,6 +52,10 @@ const cases: [file: string, specifier: string, expectError: boolean][] = [
   ['packages/svelte/src/index.ts', '@day-kit/date-engine', true],
   ['packages/svelte/src/index.ts', 'react', true],
   ['packages/svelte/src/index.ts', 'svelte/reactivity', false],
+  ['packages/core/src/index.ts', '@day-kit/gantt', true],
+  ['packages/gantt/src/index.ts', '@day-kit/core', false],
+  ['packages/gantt/src/index.ts', '@day-kit/date-engine', true],
+  ['packages/gantt/src/index.ts', 'react', true],
 ]
 
 describe('eslint boundary rules', () => {
