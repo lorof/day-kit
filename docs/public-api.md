@@ -100,6 +100,34 @@ All methods are plain functions, safe to destructure. The instance identity is s
 - `rendered`: all generated cells (the grid, unless `showOutsideDays: false`);
 - `fetch`: the range to load events for; it currently equals `rendered`.
 
+### Labels and formatting
+
+Labels come at three levels. You never need a table of formats per locale:
+
+1. **Ready-made labels in the models.** `label`, `fullLabel`, `monthLabel` and the weekday headers'
+   `shortLabel`/`longLabel` are already formatted for the configured locale, calendar system and time zone.
+2. **Your own format through `Intl`.** `formatDate(date, options)` (a civil day) and
+   `formatDateTime(date, options)` (an instant) take standard `Intl.DateTimeFormat` options. The calendar
+   system, locale and time zone are applied for you, and formatters are cached:
+   `calendar.formatDate(day.date, { weekday: 'long', day: 'numeric' })`.
+3. **Raw fields for anything else.** Every cell has `fields` (`CalendarDateFields`), and
+   `getDateFields(date)` returns them for any `Date`. They include `year`, `month`, `monthCode`, `day`,
+   `dayOfWeek`, `era`, `eraYear`, `inLeapYear` and `monthsInYear`. For example, `day.fields.day` is the day
+   number without the "日" that `ja-JP` adds to `day.label`.
+
+#### Formatting with your own library
+
+Every date in the models is a plain `Date`, so you can format it with dayjs, date-fns, Luxon or your own
+code. Keep two things in mind:
+
+- **Time zone.** `day.date` is the start of the civil day in the calendar's `timeZone`. Most libraries
+  format in the browser's zone by default. If the two differ, a midnight in `Asia/Tokyo` shows as the
+  previous day in Moscow. Format in the same zone (dayjs's `tz` plugin, `formatInTimeZone` from
+  date-fns-tz, Luxon's `setZone`), or use `fields`, which do not depend on the browser's zone.
+- **Calendar system.** dayjs and date-fns only know the Gregorian calendar. In a Hebrew or Islamic
+  calendar they would print the Gregorian date of the cell. Use `fields` or `formatDate` for non-Gregorian
+  calendars.
+
 ## Date selection (core)
 
 Selection is part of core, so every view decorates cells with selection state (see [feature composition](design-decisions.md#feature-composition)).
