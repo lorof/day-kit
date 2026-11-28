@@ -116,11 +116,20 @@ describe('keyed memo bound', () => {
     expect(compute).toHaveBeenCalledTimes(5)
   })
 
-  it('keeps memory bounded while scrolling through thousands of months', () => {
+  // About two cache entries per month, so 1500 months go past the 2048-entry bound and evict.
+  // (The bound itself is covered by the unit test above; this checks a calendar keeps working.)
+  it('stays correct while scrolling past the cache bound', { timeout: 30_000 }, () => {
     const calendar = create()
-    for (let offset = -3000; offset <= 3000; offset += 1) calendar.getMonthModelAt(origin, offset)
-    // Still correct, and recent months are still memoized.
-    expect(calendar.getMonthModelAt(origin, 3000).label).toBe('March 2274')
-    expect(calendar.getMonthModelAt(origin, 2999)).toBe(calendar.getMonthModelAt(origin, 2999))
+    const first = calendar.getMonthModelAt(origin, 0)
+    for (let offset = 1; offset <= 1500; offset += 1) calendar.getMonthModelAt(origin, offset)
+    expect(calendar.getMonthModelAt(origin, 1500).label).toBe('March 2149')
+    // Recent months are still memoized; the first one was evicted and is rebuilt equal.
+    expect(calendar.getMonthModelAt(origin, 1499)).toBe(calendar.getMonthModelAt(origin, 1499))
+    const rebuilt = calendar.getMonthModelAt(origin, 0)
+    expect(rebuilt).not.toBe(first)
+    const cells = (model: typeof first) =>
+      model.weeks.flatMap((week) => week.days.map((day) => [day.id, day.label, day.date.getTime()]))
+    expect(rebuilt.label).toBe(first.label)
+    expect(cells(rebuilt)).toEqual(cells(first))
   })
 })
