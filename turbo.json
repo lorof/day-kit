@@ -19,6 +19,10 @@
       "dependsOn": ["^build"],
       "cache": false,
       "persistent": true
+    },
+    "@day-kit/architecture-tests#test": {
+      "dependsOn": ["^build"],
+      "cache": false
     }
   },
   "globalDependencies": [
