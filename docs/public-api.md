@@ -424,6 +424,38 @@ createCalendar({ features: [weekViewFeature, timeGridFeature, appointments, layo
 
 Custom features can reach another feature's API with `context.getFeatureApi(feature)` (declare it in `dependencies`).
 
+## Timeline (`timelineFeature`, `timelineLayoutFeature(events)`)
+
+A horizontal time axis for Gantt charts, resource schedules and timelines (view `timeline`).
+
+```ts
+const tasks = eventsFeature<Task>()
+createCalendar({
+  dateEngine,
+  features: [timelineFeature, tasks, timelineLayoutFeature(tasks)],
+  timelineScale: 'day', // 'hour' | 'day' | 'week' | 'month'
+  timelineLength: 42, // days for 'hour' and 'day', weeks for 'week', months for 'month'
+  timelineStep: 7, // how far next()/previous() move; default: timelineLength
+})
+```
+
+- **The axis is measured in civil days** (`unit: 'day'`): a 23- or 25-hour day is still 1, so days have
+  equal widths, and a month is as wide as its days (29 or 30 in Hebrew and Islamic calendars, 5 or 6
+  for the Coptic 13th month). On the hour scale the unit is the elapsed hour, so a DST day has 23 or 25
+  hour ticks, with a repeated hour twice. Positions are numbers; pixels are `position * width`.
+- `getTimeline()` returns `ticks` (hours, days, weeks or months with `position`, `size`, `label`,
+  `isCurrent`; day ticks carry their `DayCell`), every civil day as `days`, `groups` for the header band
+  above the ticks (months, years, or days on the hour scale) and `secondaryGroups`: the months of each
+  `secondaryCalendars` calendar as their own band.
+- `getTimelinePosition(date)` and `getTimelineInstant(position)` convert both ways (round-trip exact):
+  draw a "now" line, or turn the pointer into a date for interaction sessions.
+- Periods start at the day, week (`weekStartsOn`) or month containing the active date.
+- `timelineLayoutFeature(events)` adds `getTimelineLayout({ filter })`: bars with `startPosition`,
+  `endPosition`, `lane` (overlapping events in one call never share a lane; touching ones may) and
+  `continuesBefore`/`continuesAfter`. Rows are yours: one call per task or resource with a `filter`.
+- Day adjustments move month and year bands; days, positions and bars stay on the same civil days.
+- See the [gantt](../examples/gantt/) and [resource-schedule](../examples/resource-schedule/) examples.
+
 ## Event interactions (`eventInteractionsFeature(events)`)
 
 Headless operations that never mutate consumer data. Each returns

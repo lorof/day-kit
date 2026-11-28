@@ -9,18 +9,20 @@ grid, layout and interactions.
 
 ## Built-in features
 
-| Feature                            | Adds                                                                              | Depends on         |
-| ---------------------------------- | --------------------------------------------------------------------------------- | ------------------ |
-| `dayViewFeature`                   | view `day`, `getDayModel()`                                                       |                    |
-| `weekViewFeature`                  | view `week`, `getWeekModel()`                                                     |                    |
-| `monthViewFeature`                 | view `month`, `getMonthModel()`, `getMonthModels()`                               |                    |
-| `monthPickerViewFeature`           | view `month-picker`, `getMonthPickerModel()`                                      |                    |
-| `yearViewFeature`                  | view `year`, `getYearModel()`                                                     | `monthViewFeature` |
-| `yearsViewFeature`                 | view `years`, `getYearsModel()`                                                   |                    |
-| `timeGridFeature`                  | `getTimeGrid()`, `getTimeGridColumn()`, `getTimeGridInstant()`                    |                    |
-| `eventsFeature<TEvent>()`          | event options and accessors, queries, segments                                    |                    |
-| `eventLayoutFeature(events)`       | `getTimedEventLayout()`, `getRowEventLayout()`                                    | the events feature |
-| `eventInteractionsFeature(events)` | move, resize, create, delete, select; sessions and the `interactionPreview` slice | the events feature |
+| Feature                            | Adds                                                                              | Depends on                            |
+| ---------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------- |
+| `dayViewFeature`                   | view `day`, `getDayModel()`                                                       |                                       |
+| `weekViewFeature`                  | view `week`, `getWeekModel()`                                                     |                                       |
+| `monthViewFeature`                 | view `month`, `getMonthModel()`, `getMonthModels()`                               |                                       |
+| `monthPickerViewFeature`           | view `month-picker`, `getMonthPickerModel()`                                      |                                       |
+| `yearViewFeature`                  | view `year`, `getYearModel()`                                                     | `monthViewFeature`                    |
+| `yearsViewFeature`                 | view `years`, `getYearsModel()`                                                   |                                       |
+| `timeGridFeature`                  | `getTimeGrid()`, `getTimeGridColumn()`, `getTimeGridInstant()`                    |                                       |
+| `eventsFeature<TEvent>()`          | event options and accessors, queries, segments                                    |                                       |
+| `eventLayoutFeature(events)`       | `getTimedEventLayout()`, `getRowEventLayout()`                                    | the events feature                    |
+| `timelineFeature`                  | view `timeline`, `getTimeline()`, `getTimelinePosition()`, `getTimelineInstant()` |                                       |
+| `timelineLayoutFeature(events)`    | `getTimelineLayout({ filter })`                                                   | the events feature, `timelineFeature` |
+| `eventInteractionsFeature(events)` | move, resize, create, delete, select; sessions and the `interactionPreview` slice | the events feature                    |
 
 Factories (`eventsFeature<TEvent>()`, `eventLayoutFeature(events)`, …) exist because their types depend on
 your event type. Call them once at module scope and reuse the result.

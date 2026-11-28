@@ -64,6 +64,23 @@ export type {
 export { defaultRowLayout } from './features/event-layout/row-layout'
 export { defaultTimedLayout } from './features/event-layout/timed-layout'
 export { timeGridFeature, type TimeGridFeatureTypes } from './features/time-grid/time-grid-feature'
+export { timelineFeature, type TimelineFeatureTypes } from './features/timeline/timeline-feature'
+export {
+  timelineLayoutFeature,
+  type TimelineLayoutFeatureTypes,
+} from './features/timeline/timeline-layout-feature'
+export type {
+  TimelineApi,
+  TimelineGroup,
+  TimelineLayout,
+  TimelineLayoutApi,
+  TimelineLayoutQuery,
+  TimelineModel,
+  TimelineOptions,
+  TimelinePlacement,
+  TimelineScale,
+  TimelineTick,
+} from './features/timeline/timeline-types'
 export type {
   TimeGridApi,
   TimeGridColumn,

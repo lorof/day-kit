@@ -300,3 +300,19 @@ the primary and secondary calendars keeps the API to a single concept.
 
 **Cost.** `formatDateTime` (instants) does not apply adjustments. Memos that key on the calendar system
 also key on the adjustments.
+
+## Timeline axis
+
+**Decision.** The timeline measures its axis in civil days (elapsed hours on the hour scale), not in
+ticks. A tick or band has a `position` and a `size` in those units; a month is as wide as its days.
+Positions are numbers (no pixels), convertible both ways with `getTimelinePosition` and
+`getTimelineInstant`. Bars come from a separate `timelineLayoutFeature(events)`, and rows are the
+consumer's (a `filter` per row); there are no resources or dependencies in core.
+
+**Why.** Gantt charts draw days with equal widths, also on 23- and 25-hour days, and bars must be
+proportional to time, which equal-width month ticks would break (a 5-day Coptic month is not a 30-day
+one). Civil days give both, in every calendar system. Rows, resources, dependencies and scheduling rules
+differ per product and belong to the app or to a package on top (such as a Gantt package).
+
+**Cost.** Durations within a day are proportional to its real length, so an hour on a 25-hour day is a
+little narrower than on a normal day at the day scale; use the hour scale where hours must be equal.

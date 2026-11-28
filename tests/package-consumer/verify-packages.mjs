@@ -112,7 +112,14 @@ const schedulerMarkers = [
   'unknown-event',
   'duplicate-id',
 ]
-const otherViewMarkers = ['day-view', 'week-view', 'month-picker-view', 'year-view', 'years-view']
+const otherViewMarkers = [
+  'day-view',
+  'week-view',
+  'month-picker-view',
+  'year-view',
+  'years-view',
+  'timeline',
+]
 
 const results = []
 for (const name of ['picker', 'scheduler', 'international', 'stub-engine']) {
