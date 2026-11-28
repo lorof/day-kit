@@ -186,7 +186,8 @@ Options:
 - `getMonthOffset(origin, date)` is the inverse: the offset of the month containing `date`. Use it to
   scroll to a date and to size a list from `minDate`/`maxDate`.
 
-Both use calendar arithmetic, so offsets count Hebrew leap months and 13-month years correctly.
+Both use calendar arithmetic, so offsets count Hebrew leap months and 13-month years correctly. The
+[infinite-months](../examples/infinite-months/) example renders 1200 months with TanStack Virtual.
 
 Each week row has an `id`, `start`, `end`, an optional `weekNumber` (labelled `'iso'` or `'locale'`) and its `days`.
 
