@@ -1,0 +1,52 @@
+{
+  "name": "@day-kit/core",
+  "version": "0.0.0",
+  "description": "Framework-agnostic headless calendar engine.",
+  "license": "MIT",
+  "keywords": [
+    "calendar",
+    "headless",
+    "date-picker",
+    "scheduler",
+    "temporal",
+    "hebrew",
+    "islamic",
+    "i18n"
+  ],
+  "engines": {
+    "node": ">=20.19"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "@day-kit/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./temporal": {
+      "@day-kit/source": "./src/temporal.ts",
+      "types": "./dist/temporal.d.ts",
+      "default": "./dist/temporal.js"
+    },
+    "./temporal-gregorian": {
+      "@day-kit/source": "./src/temporal-gregorian.ts",
+      "types": "./dist/temporal-gregorian.d.ts",
+      "default": "./dist/temporal-gregorian.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@day-kit/date-engine": "workspace:*"
+  }
+}

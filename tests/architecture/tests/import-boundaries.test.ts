@@ -1,0 +1,106 @@
+import { describe, expect, it } from 'vitest'
+import { getImportSpecifiers, listRepoFiles, readRepoFile } from './repo'
+
+interface Violation {
+  file: string
+  specifier: string
+  rule: string
+}
+
+const sourceFile = /\.(?:[cm]?[jt]sx?)$/
+const frameworks = /^(?:react|react-dom|vue|svelte|solid-js|@angular\/.*)(?:\/.*)?$/
+const allowedTemporalEntrypoints = new Set([
+  'temporal-polyfill/implementation',
+  'temporal-polyfill/full/implementation',
+])
+
+function packageOf(name: string): RegExp {
+  return new RegExp(`^${name.replace('/', '\\/')}(?:\\/.*)?$`)
+}
+
+function check(file: string, specifier: string): string | undefined {
+  const isTemporal = /^temporal-(?:polyfill|spec)(?:\/.*)?$/.test(specifier)
+  const inTemporalImplementation = file.startsWith('packages/date-engine/src/temporal/')
+
+  if (isTemporal) {
+    if (!inTemporalImplementation) return 'temporal-polyfill outside date-engine/src/temporal'
+    if (!allowedTemporalEntrypoints.has(specifier)) return 'non-implementation polyfill entrypoint'
+    return undefined
+  }
+
+  if (file.startsWith('packages/date-engine/')) {
+    if (frameworks.test(specifier)) return 'framework import in date-engine'
+    if (/^@day-kit\//.test(specifier)) return 'date-engine must not import workspace packages'
+  }
+
+  if (file.startsWith('packages/core/')) {
+    if (frameworks.test(specifier)) return 'framework import in core'
+    if (packageOf('@day-kit/react').test(specifier)) return 'core imports react adapter'
+    const isEngineImplementation = /^@day-kit\/date-engine\/temporal/.test(specifier)
+    const isReexportEntry =
+      file === 'packages/core/src/temporal.ts' || file === 'packages/core/src/temporal-gregorian.ts'
+    if (isEngineImplementation && !isReexportEntry) return 'core imports an engine implementation'
+  }
+
+  if (file.startsWith('packages/react/')) {
+    if (packageOf('@day-kit/date-engine').test(specifier)) return 'react imports date-engine'
+  }
+
+  if (file.startsWith('apps/playground/')) {
+    if (packageOf('@day-kit/date-engine').test(specifier)) return 'playground imports date-engine'
+    if (/^@day-kit\/[^/]+\/src\//.test(specifier)) return 'playground imports package sources'
+  }
+
+  return undefined
+}
+
+function collectViolations(): Violation[] {
+  const violations: Violation[] = []
+  for (const file of listRepoFiles()) {
+    if (!sourceFile.test(file)) continue
+    if (!file.startsWith('packages/') && !file.startsWith('apps/')) continue
+    for (const specifier of getImportSpecifiers(readRepoFile(file))) {
+      const rule = check(file, specifier)
+      if (rule !== undefined) violations.push({ file, specifier, rule })
+    }
+  }
+  return violations
+}
+
+describe('import boundaries', () => {
+  it('has no violations in the repository', () => {
+    expect(collectViolations()).toEqual([])
+  })
+
+  it('detects violations (self-test of the checker)', () => {
+    expect(check('packages/core/src/x.ts', 'temporal-polyfill')).toBeDefined()
+    expect(check('packages/core/src/x.ts', 'react')).toBeDefined()
+    expect(check('packages/core/src/x.ts', '@day-kit/date-engine/temporal')).toBeDefined()
+    expect(check('packages/core/src/temporal.ts', '@day-kit/date-engine/temporal')).toBeUndefined()
+    expect(check('packages/core/src/x.ts', '@day-kit/date-engine')).toBeUndefined()
+    expect(
+      check('packages/date-engine/src/temporal/x.ts', 'temporal-polyfill/fns/PlainDate'),
+    ).toBeDefined()
+    expect(
+      check('packages/date-engine/src/temporal/x.ts', 'temporal-polyfill/full/implementation'),
+    ).toBeUndefined()
+    expect(
+      check('packages/date-engine/src/contracts/x.ts', 'temporal-polyfill/implementation'),
+    ).toBeDefined()
+    expect(check('packages/date-engine/src/x.ts', '@day-kit/core')).toBeDefined()
+    expect(check('packages/react/src/x.ts', '@day-kit/date-engine')).toBeDefined()
+    expect(check('apps/playground/src/x.tsx', '@day-kit/core/src/state')).toBeDefined()
+  })
+
+  it('parses import forms', () => {
+    const source = [
+      "import a from 'a'",
+      "import type { B } from 'b'",
+      "import 'c'",
+      "export * from 'd'",
+      "export { e } from 'e'",
+      "const f = await import('f')",
+    ].join('\n')
+    expect(getImportSpecifiers(source)).toEqual(['a', 'b', 'c', 'd', 'e', 'f'])
+  })
+})

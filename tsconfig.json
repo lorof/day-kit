@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "isolatedDeclarations": false,
+    "declaration": false,
+    "types": ["node"],
+    "allowImportingTsExtensions": true
+  },
+  "include": [
+    "*.js",
+    "*.ts",
+    "packages/*/*.config.ts",
+    "apps/*/*.config.ts",
+    "tests/*/*.config.ts",
+    "examples/*.config.ts"
+  ]
+}

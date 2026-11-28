@@ -1,0 +1,46 @@
+{
+  "name": "@day-kit/date-engine",
+  "version": "0.0.0",
+  "description": "Internal date-engine abstraction for @day-kit/core. Not intended for direct use.",
+  "license": "MIT",
+  "keywords": [
+    "calendar",
+    "temporal"
+  ],
+  "engines": {
+    "node": ">=20.19"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "@day-kit/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./temporal": {
+      "@day-kit/source": "./src/temporal/full-engine.ts",
+      "types": "./dist/temporal.d.ts",
+      "default": "./dist/temporal.js"
+    },
+    "./temporal-gregorian": {
+      "@day-kit/source": "./src/temporal/gregorian-engine.ts",
+      "types": "./dist/temporal-gregorian.d.ts",
+      "default": "./dist/temporal-gregorian.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "temporal-polyfill": "1.0.8"
+  }
+}
