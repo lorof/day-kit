@@ -1,7 +1,8 @@
 name: Playground
 
 # Builds the playground and the examples and deploys them to GitHub Pages:
-# https://lorof.github.io/day-kit/ and https://lorof.github.io/day-kit/examples/<name>/.
+# https://lorof.github.io/day-kit/, /examples/<name>/, the shadcn registry demo at /registry/
+# and the registry items at /r/<name>.json.
 
 on:
   push:
@@ -41,6 +42,13 @@ jobs:
             mkdir -p "apps/playground/dist/examples/$name"
             cp -R "$dir/dist/." "apps/playground/dist/examples/$name/"
           done
+      # The shadcn registry: its demo at /day-kit/registry/ and the item JSON at /day-kit/r/.
+      - name: Build the shadcn registry
+        run: |
+          REGISTRY_BASE=/day-kit/registry/ pnpm --filter @day-kit/registry build
+          cp -R apps/registry/dist apps/playground/dist/registry
+          mkdir -p apps/playground/dist/r
+          cp -R apps/registry/dist/r/. apps/playground/dist/r/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

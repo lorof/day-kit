@@ -222,6 +222,8 @@ export function WeekSchedulerDnd(props: SchedulerProps): ReactNode {
   const calendar = useSchedulerCalendar(props)
   const dnd = useSessionDnd(calendar)
   const week = calendar.getWeekModel()
+  // Localized weekday names from the model, never parsed out of a formatted date.
+  const weekdays = calendar.getWeekdays()
   const columns = { gridTemplateColumns: `repeat(${week.days.length}, minmax(0, 1fr))` }
 
   return (
@@ -238,7 +240,8 @@ export function WeekSchedulerDnd(props: SchedulerProps): ReactNode {
       <div className="row" style={columns}>
         {week.days.map((day) => (
           <div key={day.id} className="day-header" data-today={day.isToday || undefined}>
-            {day.fullLabel.split(',')[0]} {day.label}
+            {weekdays.find((weekday) => weekday.weekday === day.fields.dayOfWeek)?.shortLabel}{' '}
+            {day.label}
           </div>
         ))}
       </div>

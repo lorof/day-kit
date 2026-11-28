@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["es2023", "dom", "dom.iterable"],
+    "jsx": "react-jsx",
+    "types": ["vite/client"],
+    "isolatedDeclarations": false,
+    "declaration": false,
+    "paths": {
+      "@/*": ["./src/*"],
+      "@/registry/*": ["./registry/*"]
+    }
+  },
+  "include": ["src", "registry"]
+}

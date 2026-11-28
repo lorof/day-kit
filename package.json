@@ -11,7 +11,7 @@
     "node": ">=20.19"
   },
   "scripts": {
-    "dev": "turbo run dev --filter=@day-kit/playground...",
+    "dev": "turbo run dev --filter=@day-kit/playground... --filter=@day-kit/registry...",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck && tsc -p tsconfig.json",
     "lint": "eslint . --max-warnings=0",

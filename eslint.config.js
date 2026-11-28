@@ -47,6 +47,8 @@ export default tseslint.config(
       '.tmp/**',
       // Type-checked against the published tarballs by tests/package-consumer/verify-packages.mjs.
       'tests/package-consumer/fixtures/**',
+      // shadcn primitives: generated and overwritten by the shadcn CLI (`shadcn add`).
+      'apps/registry/src/components/ui/**',
     ],
   },
   js.configs.recommended,
@@ -205,7 +207,7 @@ export default tseslint.config(
   },
   // Playground and examples: public APIs only
   {
-    files: ['apps/playground/**', 'examples/**'],
+    files: ['apps/playground/**', 'apps/registry/**', 'examples/**'],
     plugins: { 'react-hooks': reactHooks },
     languageOptions: { globals: { ...globals.browser } },
     rules: {

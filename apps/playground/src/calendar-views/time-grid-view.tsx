@@ -23,7 +23,7 @@ interface TimeGridViewProps {
   readonly days: readonly DayCell[]
 }
 
-function DayHeader(props: { readonly day: DayCell }): ReactNode {
+function DayHeader(props: { readonly day: DayCell; readonly weekday: string }): ReactNode {
   return (
     <div
       className={cn(
@@ -31,8 +31,8 @@ function DayHeader(props: { readonly day: DayCell }): ReactNode {
         props.day.isToday && 'font-bold text-sky-600 dark:text-sky-400',
       )}
     >
-      <div className="text-zinc-500 dark:text-zinc-400">{props.day.fullLabel.split(',')[0]}</div>
-      <div className="text-base">{props.day.label}</div>
+      <div className="text-zinc-500 dark:text-zinc-400">{props.weekday}</div>
+      <div className="text-base whitespace-nowrap">{props.day.label}</div>
     </div>
   )
 }
@@ -279,20 +279,29 @@ export function TimeGridView(props: TimeGridViewProps): ReactNode {
   const rows = Math.max(allDay.laneCount, 1)
   const tallest = Math.max(...grid.columns.map((column) => column.durationMinutes), 60)
   const gutterSlots = grid.columns[0]?.slots.filter((slot) => slot.wallClock.minute === 0) ?? []
+  const weekdays = calendar.getWeekdays()
+  // Every row reserves the scrollbar's width, so header, all-day and time columns line up.
   const templateColumns = {
     gridTemplateColumns: `3.5rem repeat(${String(grid.columns.length)}, minmax(0, 1fr))`,
+    scrollbarGutter: 'stable',
   }
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="grid" style={templateColumns}>
+      <div className="grid overflow-hidden" style={templateColumns}>
         <div />
         {days.map((day) => (
-          <DayHeader key={day.id} day={day} />
+          <DayHeader
+            key={day.id}
+            day={day}
+            weekday={
+              weekdays.find((weekday) => weekday.weekday === day.fields.dayOfWeek)?.shortLabel ?? ''
+            }
+          />
         ))}
       </div>
       <div
-        className="grid gap-y-0.5 border-y border-zinc-200 py-1 dark:border-zinc-800"
+        className="grid gap-y-0.5 overflow-hidden border-y border-zinc-200 py-1 dark:border-zinc-800"
         style={{ ...templateColumns, gridTemplateRows: `repeat(${String(rows)}, 1.4rem)` }}
       >
         <div className="text-[10px] text-zinc-400" style={{ gridRow: `1 / span ${String(rows)}` }}>

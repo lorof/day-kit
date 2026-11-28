@@ -186,6 +186,29 @@ export function hebrewYearOverview(date: Date): { title: string; months: string[
 }
 ```
 
+## shadcn/ui
+
+An event calendar for shadcn/ui (month, week and day views, drag and drop) is available from the
+`@day-kit` registry. It installs as markup you own; the calendar logic stays in the `@day-kit/*`
+packages. It works with Radix, Base UI and React Aria, with any shadcn style, and right-to-left.
+**[Live demo →](https://lorof.github.io/day-kit/registry/)**
+
+Add the registry to your `components.json`:
+
+```json
+{
+  "registries": {
+    "@day-kit": "https://lorof.github.io/day-kit/r/{name}.json"
+  }
+}
+```
+
+Then install the component:
+
+```sh
+npx shadcn@latest add @day-kit/event-calendar
+```
+
 ## Examples
 
 Small standalone apps, one use case each. All are built and tested in CI and deployed next to the

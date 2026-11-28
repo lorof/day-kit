@@ -39,7 +39,7 @@ function DayCellTarget(props: {
     >
       <span
         className={cn(
-          'flex size-6 items-center justify-center rounded-full',
+          'flex h-6 min-w-6 items-center justify-center rounded-full px-1 whitespace-nowrap',
           day.isToday && 'bg-sky-600 font-bold text-white',
           day.isSelected && !day.isToday && 'ring-2 ring-sky-500',
         )}
