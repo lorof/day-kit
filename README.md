@@ -89,7 +89,7 @@ ESM only. Node 20.19 or later, or any bundler. The published types are verified 
 
 ### Date picker
 
-<!-- example: examples/src/date-picker.tsx -->
+<!-- example: examples/date-picker/src/date-picker.tsx -->
 
 ```tsx
 import { monthViewFeature } from '@day-kit/core'
@@ -101,12 +101,15 @@ import type { ReactNode } from 'react'
 const dateEngine = createGregorianDateEngine()
 const features = [monthViewFeature] as const
 
-export function DatePicker(props: { readonly onChange: (date: Date | null) => void }): ReactNode {
+export function DatePicker(props: {
+  readonly timeZone: string
+  readonly onChange: (date: Date | null) => void
+}): ReactNode {
   const calendar = useCalendar({
     dateEngine,
     features,
     locale: 'en-US',
-    timeZone: 'America/New_York',
+    timeZone: props.timeZone,
     selectionMode: 'single',
     onSelectionChange: props.onChange,
   })
@@ -114,19 +117,21 @@ export function DatePicker(props: { readonly onChange: (date: Date | null) => vo
 
   return (
     <div>
-      <header>
-        <button type="button" onClick={calendar.previous}>
-          Previous
-        </button>
+      <div className="toolbar">
         <h2>{month.label}</h2>
-        <button type="button" onClick={calendar.next}>
-          Next
+        <button type="button" aria-label="Previous month" onClick={calendar.previous}>
+          ‹
         </button>
-      </header>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)' }}>
+        <button type="button" aria-label="Next month" onClick={calendar.next}>
+          ›
+        </button>
+      </div>
+      <div className="weekdays">
         {month.weekdays.map((weekday) => (
           <div key={weekday.weekday}>{weekday.shortLabel}</div>
         ))}
+      </div>
+      <div className="days">
         {month.weeks.flatMap((week) =>
           week.days.map((day) => (
             <button
@@ -154,7 +159,7 @@ export function DatePicker(props: { readonly onChange: (date: Date | null) => vo
 The calendar system, locale and time zone are options; everything else follows. This one runs without
 React:
 
-<!-- example: examples/src/international.ts -->
+<!-- example: examples/international/src/year-overview.ts -->
 
 ```ts
 import { createCalendar, monthViewFeature, yearViewFeature } from '@day-kit/core'
@@ -178,10 +183,25 @@ export function hebrewYearOverview(date: Date): { title: string; months: string[
 }
 ```
 
-**More examples:** a week scheduler with events and a fully controlled calendar are in
-[docs/examples.md](docs/examples.md), and a custom view in [features.md](docs/features.md#custom-features-and-views).
-Every example in the docs is type-checked and tested in [examples/](examples/), and a test fails when the
-docs drift from the code.
+## Examples
+
+Small standalone apps, one use case each. All are built and tested in CI and deployed next to the
+playground ([examples/](examples/)):
+
+| Example                                                      | What it shows                                                                                    | Live                                                                |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| [Date picker](examples/date-picker/)                         | A classic single-date picker: one month, previous/next, click to select.                         | [open](https://lorof.github.io/day-kit/examples/date-picker/)       |
+| [Range picker](examples/range-picker/)                       | Two months side by side, range selection with bounds, disabled weekends and a hover preview.     | [open](https://lorof.github.io/day-kit/examples/range-picker/)      |
+| [Month and year picker](examples/month-year-picker/)         | Pick a month, or jump through a page of years first.                                             | [open](https://lorof.github.io/day-kit/examples/month-year-picker/) |
+| [International calendar](examples/international/)            | Hebrew, Islamic, Persian, Japanese or Gregorian, with the matching locale and RTL.               | [open](https://lorof.github.io/day-kit/examples/international/)     |
+| [Week scheduler](examples/scheduler/)                        | Events in a week time grid with layout; clicks create and move events. No drag and drop.         | [open](https://lorof.github.io/day-kit/examples/scheduler/)         |
+| [Week scheduler with drag and drop](examples/scheduler-dnd/) | Move and resize events with dnd-kit, driven by interaction sessions with a live snapped preview. | [open](https://lorof.github.io/day-kit/examples/scheduler-dnd/)     |
+| [Controlled state](examples/controlled/)                     | The app owns date and view in React state; the calendar proposes every change.                   | [open](https://lorof.github.io/day-kit/examples/controlled/)        |
+| [Custom view](examples/custom-view/)                         | A three-day agenda view written with defineFeature, next to the built-in month view.             | [open](https://lorof.github.io/day-kit/examples/custom-view/)       |
+| [Vanilla (no framework)](examples/vanilla/)                  | Core only: a range picker rendered with plain DOM and calendar.subscribe.                        | [open](https://lorof.github.io/day-kit/examples/vanilla/)           |
+
+Every code block in this README and in [docs/](docs/) is a file from these examples, and a test fails when
+they drift apart.
 
 ## Design principles
 

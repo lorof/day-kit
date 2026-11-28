@@ -21,7 +21,7 @@
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm build && pnpm test",
     "changeset": "changeset",
     "verify:packages": "node tests/package-consumer/verify-packages.mjs",
-    "docs:sync": "node examples/scripts/sync-docs.mjs && prettier --write README.md docs packages/*/README.md",
+    "docs:sync": "node scripts/sync-docs.mjs && prettier --write README.md docs packages/*/README.md",
     "version-packages": "changeset version && pnpm install --lockfile-only && prettier --write \"**/CHANGELOG.md\"",
     "release": "pnpm build && changeset publish"
   },

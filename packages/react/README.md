@@ -6,7 +6,7 @@ React 19 bindings for [`@day-kit/core`](https://github.com/lorof/day-kit/tree/ma
 npm install @day-kit/core @day-kit/react
 ```
 
-<!-- example: examples/src/date-picker.tsx -->
+<!-- example: examples/date-picker/src/date-picker.tsx -->
 
 ```tsx
 import { monthViewFeature } from '@day-kit/core'
@@ -18,12 +18,15 @@ import type { ReactNode } from 'react'
 const dateEngine = createGregorianDateEngine()
 const features = [monthViewFeature] as const
 
-export function DatePicker(props: { readonly onChange: (date: Date | null) => void }): ReactNode {
+export function DatePicker(props: {
+  readonly timeZone: string
+  readonly onChange: (date: Date | null) => void
+}): ReactNode {
   const calendar = useCalendar({
     dateEngine,
     features,
     locale: 'en-US',
-    timeZone: 'America/New_York',
+    timeZone: props.timeZone,
     selectionMode: 'single',
     onSelectionChange: props.onChange,
   })
@@ -31,19 +34,21 @@ export function DatePicker(props: { readonly onChange: (date: Date | null) => vo
 
   return (
     <div>
-      <header>
-        <button type="button" onClick={calendar.previous}>
-          Previous
-        </button>
+      <div className="toolbar">
         <h2>{month.label}</h2>
-        <button type="button" onClick={calendar.next}>
-          Next
+        <button type="button" aria-label="Previous month" onClick={calendar.previous}>
+          ‹
         </button>
-      </header>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)' }}>
+        <button type="button" aria-label="Next month" onClick={calendar.next}>
+          ›
+        </button>
+      </div>
+      <div className="weekdays">
         {month.weekdays.map((weekday) => (
           <div key={weekday.weekday}>{weekday.shortLabel}</div>
         ))}
+      </div>
+      <div className="days">
         {month.weeks.flatMap((week) =>
           week.days.map((day) => (
             <button

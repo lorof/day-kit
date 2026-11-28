@@ -84,6 +84,19 @@ describe('navigation constraints', () => {
     expect(calendar.canNavigatePrevious()).toBe(false)
   })
 
+  it('reports no navigation when clamping would keep the same visible period', () => {
+    // Two months from March: stepping back targets Feb 13, which clamps to minDate (Mar 13), so
+    // the view would stay on March. The step must be reported as impossible and do nothing.
+    const calendar = create('2024-03-20T00:00:00Z', {
+      numberOfMonths: 2,
+      minDate: new Date('2024-03-13T00:00:00Z'),
+    })
+    expect(calendar.canNavigatePrevious()).toBe(false)
+    calendar.previous()
+    expect(iso(calendar.getDate()).slice(0, 10)).toBe('2024-03-20')
+    expect(calendar.canNavigateNext()).toBe(true)
+  })
+
   it('clamps goToDate into the bounds', () => {
     const calendar = create('2024-02-15T00:00:00Z', bounds)
     calendar.goToDate(new Date('2030-01-01T00:00:00Z'))

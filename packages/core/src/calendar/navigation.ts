@@ -62,16 +62,31 @@ export function createNavigation(
     })
   }
 
+  /**
+   * The anchor after one step, or `undefined` when the step is impossible: the target period lies
+   * outside the bounds, or clamping into the bounds would keep the visible period unchanged (e.g.
+   * two months with `minDate` in the second one).
+   */
+  function plan(direction: 1 | -1): { next: CalendarDate; clamped: CalendarDate } | undefined {
+    const view = getActiveView()
+    const next = target(direction)
+    if (!intersectsBounds(context, view.getPeriod(context, next))) return undefined
+    const clamped = clampDay(context, next)
+    const current = view.getPeriod(context, context.getAnchor())
+    const stepped = view.getPeriod(context, clamped)
+    if (context.engine.compare(stepped.start, current.start) === 0) return undefined
+    return { next, clamped }
+  }
+
   function canNavigate(direction: 1 | -1): boolean {
-    return intersectsBounds(context, getActiveView().getPeriod(context, target(direction)))
+    return plan(direction) !== undefined
   }
 
   function step(direction: 1 | -1): void {
-    const anchor = context.getAnchor()
-    const intended = preferredDay(anchor)
-    const next = target(direction)
-    if (!intersectsBounds(context, getActiveView().getPeriod(context, next))) return
-    const clamped = clampDay(context, next)
+    const intended = preferredDay(context.getAnchor())
+    const planned = plan(direction)
+    if (planned === undefined) return
+    const { next, clamped } = planned
     commitDay(clamped, 'navigate')
     memory =
       clamped === next

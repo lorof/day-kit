@@ -4,7 +4,7 @@
     "build": {
       "dependsOn": ["^build"],
       "outputs": ["dist/**"],
-      "env": ["PLAYGROUND_BASE"]
+      "env": ["PLAYGROUND_BASE", "EXAMPLE_BASE"]
     },
     "typecheck": {
       "dependsOn": ["^build"],

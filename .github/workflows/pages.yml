@@ -1,6 +1,7 @@
 name: Playground
 
-# Builds the playground and deploys it to GitHub Pages (https://lorof.github.io/day-kit/).
+# Builds the playground and the examples and deploys them to GitHub Pages:
+# https://lorof.github.io/day-kit/ and https://lorof.github.io/day-kit/examples/<name>/.
 
 on:
   push:
@@ -30,6 +31,15 @@ jobs:
       - run: pnpm turbo run build --filter=@day-kit/playground...
         env:
           PLAYGROUND_BASE: /day-kit/
+      # Each example is served from /day-kit/examples/<name>/ inside the same Pages site.
+      - name: Build examples
+        run: |
+          for dir in examples/*/; do
+            name=$(basename "$dir")
+            EXAMPLE_BASE="/day-kit/examples/$name/" pnpm --filter "@day-kit/example-$name" build
+            mkdir -p "apps/playground/dist/examples/$name"
+            cp -R "$dir/dist/." "apps/playground/dist/examples/$name/"
+          done
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

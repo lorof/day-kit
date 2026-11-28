@@ -12,6 +12,6 @@
     "packages/*/*.config.ts",
     "apps/*/*.config.ts",
     "tests/*/*.config.ts",
-    "examples/*.config.ts"
+    "examples/*/*.config.ts"
   ]
 }

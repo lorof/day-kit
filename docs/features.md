@@ -66,7 +66,7 @@ formatting, selection helpers and `getFeatureApi(otherFeature)`.
 
 A custom view, type-checked and tested in [examples/](../examples/):
 
-<!-- example: examples/src/custom-view.ts -->
+<!-- example: examples/custom-view/src/agenda-feature.ts -->
 
 ```ts
 import {

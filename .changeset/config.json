@@ -7,5 +7,5 @@
   "access": "public",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
-  "ignore": ["@day-kit/architecture-tests", "@day-kit/examples"]
+  "ignore": ["@day-kit/architecture-tests", "@day-kit/example-*"]
 }

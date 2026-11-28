@@ -2,7 +2,7 @@ packages:
   - packages/*
   - apps/*
   - tests/*
-  - examples
+  - examples/*
 minimumReleaseAgeExclude:
   - '@changesets/apply-release-plan@8.2.0'
   - '@changesets/assemble-release-plan@7.1.0'
