@@ -8,7 +8,7 @@ import {
   weekViewFeature,
   type Calendar,
   type CalendarParams,
-  type CalendarSystem,
+  type CalendarSystemOption,
   type EventChangeProposal,
   type EventCreateProposal,
   type SecondaryCalendarOption,
@@ -52,7 +52,11 @@ export interface EventCalendarOptions {
   /** IANA time zone. Defaults to the browser's zone. */
   readonly timeZone?: string | undefined
   readonly locale?: string | undefined
-  readonly calendarSystem?: CalendarSystem | undefined
+  /**
+   * An id, or `{ calendarSystem, dayAdjustment }` to shift its dates by whole days (e.g. Hijri moon
+   * sighting); the entries of `secondaryCalendars` take the same shape.
+   */
+  readonly calendarSystem?: CalendarSystemOption | undefined
   /** Calendars shown under each day, e.g. `['hebrew']` or `[{ calendarSystem: 'chinese', locale: 'zh-CN' }]`. */
   readonly secondaryCalendars?: readonly SecondaryCalendarOption[] | undefined
   readonly defaultView?: EventCalendarView | undefined

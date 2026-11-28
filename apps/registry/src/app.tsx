@@ -69,11 +69,33 @@ function Field(props: { readonly label: string; readonly children: ReactNode }):
   )
 }
 
+/** Whole days, negative allowed. */
+function AdjustmentInput(props: {
+  readonly value: number
+  readonly onChange: (value: number) => void
+}): ReactNode {
+  return (
+    <input
+      type="number"
+      step={1}
+      className="border-input bg-background h-9 w-24 rounded-md border px-3 text-sm"
+      value={props.value}
+      onChange={(event) => {
+        const value = Number(event.target.value)
+        if (Number.isInteger(value)) props.onChange(value)
+      }}
+    />
+  )
+}
+
 export function App(): ReactNode {
   const [events, setEvents] = useState(() => sampleEvents(new Date()))
   const [zone, setZone] = useState(browserZone)
   const [calendarId, setCalendarId] = useState('gregory')
   const [secondaryId, setSecondaryId] = useState('none')
+  // Whole days to shift each calendar by, e.g. -1 when a Hijri month began a day later (moon sighting).
+  const [dayAdjustment, setDayAdjustment] = useState(0)
+  const [secondaryDayAdjustment, setSecondaryDayAdjustment] = useState(0)
   const [start, setStart] = useState<{ date: Date; key: number } | undefined>(undefined)
   const [last, setLast] = useState('Drag an event, resize it, or drag on an empty slot.')
   const setup = calendars.find((item) => item.id === calendarId) ?? calendars[0]
@@ -148,6 +170,17 @@ export function App(): ReactNode {
               </SelectContent>
             </Select>
           </Field>
+          <Field label="Day adjustment">
+            <AdjustmentInput value={dayAdjustment} onChange={setDayAdjustment} />
+          </Field>
+          {secondary === undefined ? null : (
+            <Field label="Second calendar adjustment">
+              <AdjustmentInput
+                value={secondaryDayAdjustment}
+                onChange={setSecondaryDayAdjustment}
+              />
+            </Field>
+          )}
           <Button
             variant="outline"
             onClick={() => {
@@ -164,12 +197,20 @@ export function App(): ReactNode {
           className="rounded-xl border p-4"
           events={events}
           timeZone={zone}
-          calendarSystem={setup?.system}
+          calendarSystem={
+            setup === undefined ? undefined : { calendarSystem: setup.system, dayAdjustment }
+          }
           locale={setup?.locale}
           secondaryCalendars={
             secondary === undefined
               ? undefined
-              : [{ calendarSystem: secondary.system, locale: secondary.locale }]
+              : [
+                  {
+                    calendarSystem: secondary.system,
+                    locale: secondary.locale,
+                    dayAdjustment: secondaryDayAdjustment,
+                  },
+                ]
           }
           defaultDate={start?.date}
           validateEventChange={(change) =>
