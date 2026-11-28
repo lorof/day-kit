@@ -1,5 +1,18 @@
 # @day-kit/core
 
+## 1.5.0
+
+### Minor Changes
+
+- dd57c0d: `calendarSystem` accepts `{ calendarSystem, dayAdjustment }`, the same shape as the entries of
+  `secondaryCalendars`. The adjustment shifts the calendar's dates by whole days (for example Hijri months
+  that begin by moon sighting): months, grids, navigation, today and labels follow, while civil days,
+  selection, events and time grids stay on the same Dates and weekdays.
+
+### Patch Changes
+
+- @day-kit/date-engine@1.5.0
+
 ## 1.4.0
 
 ### Minor Changes
