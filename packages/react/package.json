@@ -1,6 +1,6 @@
 {
   "name": "@day-kit/react",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "React adapter for @day-kit/core.",
   "license": "MIT",
   "repository": {

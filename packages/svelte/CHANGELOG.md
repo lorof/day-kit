@@ -1,5 +1,12 @@
 # @day-kit/svelte
 
+## 1.5.0
+
+### Patch Changes
+
+- Updated dependencies [dd57c0d]
+  - @day-kit/core@1.5.0
+
 ## 1.4.0
 
 ### Patch Changes
