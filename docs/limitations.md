@@ -26,7 +26,8 @@
   initial release. Expand recurring events into instances before passing them in.
 - **No built-in virtualization.** The views compute models for their whole visible range. For long
   scrolling lists, read months on demand with `getMonthModelAt(origin, offset)` and events with range
-  queries, and let a virtualizer decide what to render.
+  queries, and let a virtualizer decide what to render (see the infinite-months and virtual-agenda
+  examples).
 - **No prefetch range.** `getVisibleRange().fetch` currently equals `rendered`.
 - **Stable inputs.** `events`, accessors, `features` and `isDateDisabled` are compared by reference. A new
   `events` array on every render re-normalizes all events ([performance.md](performance.md#input-contract)).
