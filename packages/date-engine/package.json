@@ -1,6 +1,6 @@
 {
   "name": "@day-kit/date-engine",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "Internal date-engine abstraction for @day-kit/core. Not intended for direct use.",
   "license": "MIT",
   "repository": {
