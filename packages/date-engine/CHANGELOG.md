@@ -1,5 +1,12 @@
 # @day-kit/date-engine
 
+## 1.0.1
+
+### Patch Changes
+
+- No code changes. Released to keep every `@day-kit/*` package on the same version: from now on all
+  packages are versioned in lockstep (one Changesets fixed group).
+
 ## 1.0.0
 
 ### Major Changes

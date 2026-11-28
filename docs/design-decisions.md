@@ -200,6 +200,21 @@ attw on every build. Every export has a `"@day-kit/source"` condition pointing a
 **Cost.** Consumers who need CommonJS must bundle. Upgrade to TypeScript 7 once typescript-eslint supports
 it.
 
+## Lockstep versions
+
+**Decision.** Every published package (`@day-kit/date-engine`, `@day-kit/core` and every framework
+adapter) always has the same version. They form one Changesets `fixed` group, so a change to any of
+them releases all of them under the next shared version. An architecture test fails when a published
+package is missing from the group or the versions differ.
+
+**Why.** Users should never have to work out which adapter version matches which core:
+`@day-kit/vue@2.3.0` goes with `@day-kit/core@2.3.0`. Packages pin each other exactly, so mixing
+versions is not possible anyway.
+
+**Cost.** Releases without changes for some packages (an adapter gets a new version when only core
+changed). A new adapter must be added to the `fixed` list in `.changeset/config.json`; the list is
+explicit because private workspace packages (examples, playground) have no version and break a glob.
+
 ## Tree-shaking
 
 **Decision.** One `@day-kit/core` entry with named exports and `sideEffects: false`; no `/features` or
