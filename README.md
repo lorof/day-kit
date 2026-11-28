@@ -4,8 +4,6 @@ A headless, framework-agnostic calendar engine for TypeScript. One core powers d
 pickers, month and year overviews and week schedulers with events in 16 calendar systems. The core owns
 dates, state, navigation and layout math. Your components own the markup, styles and interaction.
 
-> Status: pre-release (`0.0.0`). The API may change before 1.0.
-
 ## Why
 
 Most calendar components ship UI and quietly assume the Gregorian calendar, the host time zone and

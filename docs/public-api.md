@@ -1,6 +1,6 @@
 # Public API
 
-> Status: covers the **implemented** API (pre-release `0.0.0`). Behaviour semantics are in
+> Status: covers the **implemented** API. Behaviour semantics are in
 > [date-semantics.md](date-semantics.md), feature composition in [features.md](features.md), decisions in
 > [design-decisions.md](design-decisions.md). The tested, runnable examples are in [examples/](../examples/).
 

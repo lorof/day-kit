@@ -1,6 +1,6 @@
 # Known limitations
 
-> Status: current as of the pre-release (`0.0.0`). Each item links to the page with details.
+> Each item links to the page with details.
 
 ## Dates and calendar systems
 

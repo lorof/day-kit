@@ -1,7 +1,7 @@
 ---
-'@day-kit/date-engine': minor
-'@day-kit/core': minor
-'@day-kit/react': minor
+'@day-kit/date-engine': major
+'@day-kit/core': major
+'@day-kit/react': major
 ---
 
 Initial release: headless calendar core with 16 calendar systems, views (day, week, month, month picker,
