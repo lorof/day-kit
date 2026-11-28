@@ -3,6 +3,15 @@
   "version": "0.0.0",
   "description": "Framework-agnostic headless calendar engine.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lorof/day-kit.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/lorof/day-kit#readme",
+  "bugs": {
+    "url": "https://github.com/lorof/day-kit/issues"
+  },
   "keywords": [
     "calendar",
     "headless",

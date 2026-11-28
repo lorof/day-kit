@@ -44,7 +44,7 @@ export const unsubscribe = calendar.subscribe(() => {
 | `@day-kit/core/temporal`           | `createTemporalDateEngine()`: all 16 calendar systems  |
 
 ESM only, `sideEffects: false`: features you do not import are not bundled. For React, use
-[`@day-kit/react`](../react/README.md). Full documentation: the [repository README](../../README.md) and
-[docs/](../../docs/).
+[`@day-kit/react`](https://github.com/lorof/day-kit/tree/main/packages/react#readme). Full documentation: the [repository README](https://github.com/lorof/day-kit#readme) and
+[docs/](https://github.com/lorof/day-kit/tree/main/docs).
 
 MIT

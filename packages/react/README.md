@@ -1,6 +1,6 @@
 # @day-kit/react
 
-React 19 bindings for [`@day-kit/core`](../core/README.md).
+React 19 bindings for [`@day-kit/core`](https://github.com/lorof/day-kit/tree/main/packages/core#readme).
 
 ```sh
 npm install @day-kit/core @day-kit/react
@@ -72,6 +72,6 @@ export function DatePicker(props: { readonly onChange: (date: Date | null) => vo
 - `useCalendarState(calendar, selector, isEqual?)` re-renders only when the selected value changes.
 - SSR: pass `timeZone` and a fixed `clock` (or `initialState.date`) for hydration-stable output.
 
-Full documentation: the [repository README](../../README.md) and [docs/](../../docs/).
+Full documentation: the [repository README](https://github.com/lorof/day-kit#readme) and [docs/](https://github.com/lorof/day-kit/tree/main/docs).
 
 MIT

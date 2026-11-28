@@ -3,6 +3,15 @@
   "version": "0.0.0",
   "description": "Internal date-engine abstraction for @day-kit/core. Not intended for direct use.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lorof/day-kit.git",
+    "directory": "packages/date-engine"
+  },
+  "homepage": "https://github.com/lorof/day-kit#readme",
+  "bugs": {
+    "url": "https://github.com/lorof/day-kit/issues"
+  },
   "keywords": [
     "calendar",
     "temporal"
