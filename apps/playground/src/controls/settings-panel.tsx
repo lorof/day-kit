@@ -1,10 +1,41 @@
 import type { SelectionGranularity, SelectionMode, WeekNumbering } from '@day-kit/core'
 import type { ReactNode } from 'react'
-import { NumberField, Section, SelectField, TextField, ToggleField } from '../components/field'
+import {
+  inputClass,
+  labelClass,
+  NumberField,
+  Section,
+  SelectField,
+  TextField,
+  ToggleField,
+} from '../components/field'
 import { dateEngine } from '../utils/calendar-setup'
 import { localeOptions, timeZoneOptions, weekdayOptions } from '../utils/catalog'
 import type { EventSorting, PlaygroundConfig, WeekStart } from '../utils/playground-config'
 import type { EventDensity } from '../utils/sample-events'
+
+/** A whole number of days, negative allowed (NumberField is for positive counts). */
+function IntegerField(props: {
+  readonly label: string
+  readonly value: number
+  readonly onChange: (value: number) => void
+}): ReactNode {
+  return (
+    <label className={labelClass}>
+      {props.label}
+      <input
+        type="number"
+        step={1}
+        className={inputClass}
+        value={props.value}
+        onChange={(event) => {
+          const value = Number(event.target.value)
+          if (Number.isInteger(value)) props.onChange(value)
+        }}
+      />
+    </label>
+  )
+}
 
 /** Every calendar system the engine supports, for the "Second calendar" setting. */
 const secondaryCalendarOptions = dateEngine
@@ -67,6 +98,11 @@ export function SettingsPanel(props: SettingsPanelProps): ReactNode {
           options={localeOptions}
           onChange={set('locale')}
         />
+        <IntegerField
+          label="Day adjustment"
+          value={config.dayAdjustment}
+          onChange={set('dayAdjustment')}
+        />
         <SelectField
           label="Second calendar"
           value={config.secondaryCalendar}
@@ -82,6 +118,13 @@ export function SettingsPanel(props: SettingsPanelProps): ReactNode {
             value={config.secondaryLocale}
             options={[{ value: 'same', label: 'Same as locale' }, ...localeOptions]}
             onChange={set('secondaryLocale')}
+          />
+        )}
+        {config.secondaryCalendar === 'none' ? null : (
+          <IntegerField
+            label="Second calendar day adjustment"
+            value={config.secondaryDayAdjustment}
+            onChange={set('secondaryDayAdjustment')}
           />
         )}
         <SelectField

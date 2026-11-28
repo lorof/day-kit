@@ -4,6 +4,7 @@ import {
   getLocaleWeekInfo,
   instantFromDate,
   type CalendarDate,
+  type CalendarSystem,
   type DateEngine,
   type Weekday,
 } from '@day-kit/date-engine'
@@ -84,6 +85,16 @@ function toBoundDay(
   return engine.toCalendarDate(instantFromDate(date, label), timeZone, 'iso8601')
 }
 
+function integerAdjustment(value: number | undefined, calendarSystem: string): number {
+  const adjustment = value ?? 0
+  if (!Number.isInteger(adjustment)) {
+    throw new CalendarConfigurationError(
+      `dayAdjustment of "${calendarSystem}" must be an integer, received ${String(adjustment)}.`,
+    )
+  }
+  return adjustment
+}
+
 function resolveSecondaryCalendars(
   engine: DateEngine,
   options: SettingsOptions,
@@ -105,26 +116,27 @@ function resolveSecondaryCalendars(
       )
     }
     seen.add(calendarSystem)
-    const dayAdjustment = spec.dayAdjustment ?? 0
-    if (!Number.isInteger(dayAdjustment)) {
-      throw new CalendarConfigurationError(
-        `dayAdjustment of "${calendarSystem}" must be an integer, received ${String(dayAdjustment)}.`,
-      )
-    }
+    const dayAdjustment = integerAdjustment(spec.dayAdjustment, calendarSystem)
     return { calendarSystem, locale: spec.locale ?? locale, dayAdjustment }
   })
 }
 
-/** A stable dependency key for `secondaryCalendars`, so an inline array does not recompute models. */
-export function secondaryCalendarsKey(options: SettingsOptions): string {
-  return JSON.stringify(options.secondaryCalendars ?? [])
+/**
+ * A stable dependency key for the calendar options that can be objects (`calendarSystem`,
+ * `secondaryCalendars`), so an inline object or array does not recompute models every render.
+ */
+export function calendarOptionsKey(options: SettingsOptions): string {
+  return JSON.stringify([options.calendarSystem ?? null, options.secondaryCalendars ?? []])
 }
 
 /** Resolves defaults and validates options that affect calendar arithmetic and localization. */
 export function resolveSettings(engine: DateEngine, options: SettingsOptions): CalendarSettings {
-  const calendarSystem = engine.requireCalendarSystem(
-    options.calendarSystem ?? defaultCalendarSystem,
-  )
+  const primary =
+    typeof options.calendarSystem === 'object'
+      ? options.calendarSystem
+      : { calendarSystem: options.calendarSystem ?? defaultCalendarSystem }
+  const calendarSystem = engine.requireCalendarSystem(primary.calendarSystem)
+  const dayAdjustment = integerAdjustment(primary.dayAdjustment, calendarSystem)
   const timeZone = engine.canonicalizeTimeZone(options.timeZone ?? defaultTimeZone)
   const locale = options.locale ?? defaultLocale
   const weekInfo = getLocaleWeekInfo(locale)
@@ -165,6 +177,13 @@ export function resolveSettings(engine: DateEngine, options: SettingsOptions): C
     throw new CalendarConfigurationError('minRangeLength must not exceed maxRangeLength.')
   }
 
+  const secondaryCalendars = resolveSecondaryCalendars(engine, options, calendarSystem, locale)
+  const adjustments: ReadonlyMap<CalendarSystem, number> = new Map(
+    [{ calendarSystem, dayAdjustment }, ...secondaryCalendars]
+      .filter((entry) => entry.dayAdjustment !== 0)
+      .map((entry) => [entry.calendarSystem, entry.dayAdjustment] as const),
+  )
+
   return {
     engine,
     calendarSystem,
@@ -174,7 +193,10 @@ export function resolveSettings(engine: DateEngine, options: SettingsOptions): C
     weekendDays,
     minimalDaysInFirstWeek,
     direction: getLocaleTextDirection(locale) ?? 'ltr',
-    secondaryCalendars: resolveSecondaryCalendars(engine, options, calendarSystem, locale),
+    secondaryCalendars,
+    dayAdjustment,
+    adjustments,
+    adjustmentsKey: JSON.stringify([...adjustments]),
     minDay,
     maxDay,
     selectionMode: oneOf(options.selectionMode, selectionModes, 'none', 'selectionMode'),

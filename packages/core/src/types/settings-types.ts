@@ -25,6 +25,12 @@ export interface CalendarSettings {
   readonly minimalDaysInFirstWeek: number
   readonly direction: TextDirection
   readonly secondaryCalendars: readonly ResolvedSecondaryCalendar[]
+  /** Day adjustment of the primary calendar. */
+  readonly dayAdjustment: number
+  /** Day adjustments of the primary and secondary calendars, for the adjusted engine. */
+  readonly adjustments: ReadonlyMap<CalendarSystem, number>
+  /** A stable key of `adjustments`, for memo dependencies that do not include the settings. */
+  readonly adjustmentsKey: string
   /** Earliest navigable civil day (ISO calendar handle), if constrained. */
   readonly minDay: CalendarDate | undefined
   /** Latest navigable civil day (ISO calendar handle), if constrained. */

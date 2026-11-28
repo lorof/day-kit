@@ -126,4 +126,4 @@ Before replacing the polyfill with native Temporal:
 3. Verify formatting consistency, because native Temporal and `Intl` may disagree for chinese and dangi.
 4. Verify supported calendar systems and date ranges.
 5. Swap the engine implementation only (`src/temporal/*-engine.ts`). Core, features, models and adapters do not change.
-6. Confirm with a consumer build that `temporal-polyfill` is absent. `pnpm verify:packages` already proves that a custom engine (`tests/package-consumer/fixtures/stub-engine.ts`) produces a bundle without any polyfill code (9.6 kB gzip vs about 30 kB).
+6. Confirm with a consumer build that `temporal-polyfill` is absent. `pnpm verify:packages` already proves that a custom engine (`tests/package-consumer/fixtures/stub-engine.ts`) produces a bundle without any polyfill code (10.3 kB gzip vs about 31 kB).

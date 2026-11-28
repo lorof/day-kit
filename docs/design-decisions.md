@@ -283,3 +283,20 @@ files. The names follow Svelte (`create…`, `from…` like `fromStore`) rather 
 
 **Cost.** Transitions implied by an options change run one microtask after the render that changed the
 options. As in Vue, any state change invalidates every model read through that calendar.
+
+## Day adjustment
+
+**Decision.** `calendarSystem` and each entry of `secondaryCalendars` accept `{ calendarSystem,
+dayAdjustment }`. Core wraps the date engine once (`createAdjustedEngine`): a civil day D of a calendar
+adjusted by `a` days is represented by the calendar date of D + a, and every conversion back to the civil
+day (day start, ISO date, key, weekday, wall-clock time) removes the shift. All of core, including
+`settings.engine`, uses the wrapped engine. Formatted dates take the calendar fields from the adjusted
+date and the weekday from the civil day.
+
+**Why.** An adjustment changes the mapping between civil days and calendar dates, which the engine owns.
+Applying it at that boundary moves months, grids, navigation, today and labels together while civil
+days (cells, selection, events, time grids) stay put, without adjustment code across core. One shape for
+the primary and secondary calendars keeps the API to a single concept.
+
+**Cost.** `formatDateTime` (instants) does not apply adjustments. Memos that key on the calendar system
+also key on the adjustments.

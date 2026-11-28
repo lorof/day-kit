@@ -17,6 +17,9 @@ export interface PlaygroundConfig {
   readonly secondaryCalendar: CalendarSystem | 'none'
   /** Locale of the secondary calendar's labels; `'same'` uses `locale`. */
   readonly secondaryLocale: string
+  /** Whole days to shift the primary and the secondary calendar by (e.g. Hijri moon sighting). */
+  readonly dayAdjustment: number
+  readonly secondaryDayAdjustment: number
   readonly timeZone: string
   readonly weekStartsOn: WeekStart
   readonly workweek: boolean
@@ -61,6 +64,8 @@ export const initialConfig: PlaygroundConfig = {
   locale: 'en-US',
   secondaryCalendar: 'none',
   secondaryLocale: 'same',
+  dayAdjustment: 0,
+  secondaryDayAdjustment: 0,
   timeZone: browserTimeZone,
   weekStartsOn: 'locale',
   workweek: false,

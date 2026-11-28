@@ -26,6 +26,18 @@ import type {
 import type { CalendarCoreState, StateChange } from './state-types'
 import type { Updater } from './utility-types'
 
+/** The primary calendar: an id, or an id with a day adjustment. */
+export type CalendarSystemOption =
+  | CalendarSystem
+  | {
+      readonly calendarSystem: CalendarSystem
+      /**
+       * Days to shift this calendar's dates by, e.g. `-1` when a Hijri month began a day later than
+       * calculated (moon sighting). Months, grids, navigation and today follow. Default: 0.
+       */
+      readonly dayAdjustment?: number | undefined
+    }
+
 /** A secondary calendar shown next to the primary one: an id, or an id with its own settings. */
 export type SecondaryCalendarOption =
   | CalendarSystem
@@ -41,8 +53,11 @@ export type SecondaryCalendarOption =
     }
 
 export interface CalendarLocalizationOptions {
-  /** Calendar system used for all arithmetic and labels. Default: `'gregory'`. */
-  readonly calendarSystem?: CalendarSystem | undefined
+  /**
+   * Calendar system used for all arithmetic and labels: an id, or `{ calendarSystem, dayAdjustment }`
+   * like the entries of `secondaryCalendars`. Default: `'gregory'`.
+   */
+  readonly calendarSystem?: CalendarSystemOption | undefined
   /** BCP 47 locale for labels. Default: `'en-US'` (core never reads the host locale). */
   readonly locale?: string | undefined
   /** IANA time zone that interprets every Date. Default: `'UTC'` (core never reads the host zone). */

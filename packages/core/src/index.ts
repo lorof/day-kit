@@ -118,6 +118,7 @@ export type {
   CalendarCoreApi,
   CalendarCoreOptions,
   CalendarLocalizationOptions,
+  CalendarSystemOption,
   SecondaryCalendarOption,
   CalendarOptions,
   CalendarParams,

@@ -68,8 +68,12 @@ describe('secondary calendars', () => {
       '2024-03-15',
     )
     const previous = cell(create(['islamic-umalqura']), '2024-03-14').secondary[0]
-    expect(adjusted.secondary[0]?.fields).toEqual(previous?.fields)
-    expect(adjusted.secondary[0]?.fields).not.toEqual(plain?.fields)
+    const date = (fields: DayCell['fields'] | undefined) =>
+      fields && { year: fields.year, monthCode: fields.monthCode, day: fields.day }
+    // The adjusted Hijri date is the previous day's; the weekday stays the civil day's.
+    expect(date(adjusted.secondary[0]?.fields)).toEqual(date(previous?.fields))
+    expect(date(adjusted.secondary[0]?.fields)).not.toEqual(date(plain?.fields))
+    expect(adjusted.secondary[0]?.fields.dayOfWeek).toBe(plain?.fields.dayOfWeek)
     expect(adjusted.label).toBe('15')
   })
 

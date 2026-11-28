@@ -88,7 +88,8 @@ export function App(): ReactNode {
   const calendar = useCalendar({
     dateEngine,
     features: playgroundFeatures,
-    calendarSystem: config.calendarSystem,
+    // The same shape for both: an id, or { calendarSystem, dayAdjustment }.
+    calendarSystem: { calendarSystem: config.calendarSystem, dayAdjustment: config.dayAdjustment },
     secondaryCalendars:
       config.secondaryCalendar === 'none' || config.secondaryCalendar === config.calendarSystem
         ? undefined
@@ -96,6 +97,7 @@ export function App(): ReactNode {
             {
               calendarSystem: config.secondaryCalendar,
               locale: config.secondaryLocale === 'same' ? config.locale : config.secondaryLocale,
+              dayAdjustment: config.secondaryDayAdjustment,
             },
           ],
     locale: config.locale,

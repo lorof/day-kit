@@ -49,8 +49,8 @@ export function createCalendarContext(config: ContextConfig): CalendarContext {
 
   function getAnchor(): CalendarDate {
     const isoAnchor = store.getSliceValue('date') as CalendarDate
-    const { calendarSystem } = getSettings()
-    return memo.get('anchor', [isoAnchor, calendarSystem], () =>
+    const { calendarSystem, adjustmentsKey } = getSettings()
+    return memo.get('anchor', [isoAnchor, calendarSystem, adjustmentsKey], () =>
       engine.withCalendar(isoAnchor, calendarSystem),
     )
   }
@@ -60,7 +60,7 @@ export function createCalendarContext(config: ContextConfig): CalendarContext {
     const now = instantFromDate((config.getOptions().clock ?? systemClock).now(), 'clock.now()')
     const isoToday = engine.toCalendarDate(now, timeZone, 'iso8601')
     const key = engine.toKey(isoToday)
-    return memo.get('today', [key, calendarSystem], () =>
+    return memo.get('today', [key, calendarSystem, getSettings().adjustmentsKey], () =>
       engine.withCalendar(isoToday, calendarSystem),
     )
   }

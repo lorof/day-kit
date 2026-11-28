@@ -27,7 +27,8 @@ import { createKeyedMemo, createMemo } from '../utils/memo'
 import { createViewSlice, dateSlice } from './core-slices'
 import { createCalendarContext } from './create-context'
 import { createNavigation, requireView } from './navigation'
-import { resolveSettings, secondaryCalendarsKey } from './settings'
+import { createAdjustedEngine } from './adjusted-engine'
+import { calendarOptionsKey, resolveSettings } from './settings'
 
 type AnyOptions = CalendarCoreOptions<PublicState, string, SelectionMode> & {
   readonly features: readonly AnyCalendarFeature[]
@@ -91,7 +92,7 @@ export function createCalendar<
 ): Calendar<TFeatures, CalendarParams<TMode>> {
   // The typed options are handled through a wide internal view; public types are restored on return.
   let options = initialOptions as unknown as AnyOptions
-  const engine = options.dateEngine
+  const baseEngine = options.dateEngine
   const features = options.features
   validateFeatures(features)
   for (const feature of features) feature.validateOptions?.(options)
@@ -100,10 +101,10 @@ export function createCalendar<
   const viewIds = [...views.keys()]
   const memo = createKeyedMemo()
 
-  const getSettings = createMemo(
+  const getResolvedSettings = createMemo(
     () =>
       [
-        options.calendarSystem,
+        calendarOptionsKey(options),
         options.locale,
         options.timeZone,
         options.weekStartsOn,
@@ -118,9 +119,15 @@ export function createCalendar<
         options.maxRangeLength,
         options.maxSelections,
         options.rangeDisabledPolicy,
-        secondaryCalendarsKey(options),
       ] as const,
-    () => resolveSettings(engine, options),
+    () => resolveSettings(baseEngine, options),
+  )
+  // Everything below, including code that reads `settings.engine`, sees day adjustments (primary and
+  // secondary calendars) through the engine.
+  const engine = createAdjustedEngine(baseEngine, () => getResolvedSettings().adjustments)
+  const getSettings = createMemo(
+    () => [getResolvedSettings()] as const,
+    ([settings]): CalendarSettings => ({ ...settings, engine }),
   )
   const getSliceContext = createMemo(
     () => [getSettings()] as const,
@@ -234,9 +241,9 @@ export function createCalendar<
         '`features` cannot change after a calendar is created. Keep the array stable (e.g. module scope or useMemo).',
       )
     }
-    if (next.dateEngine !== engine && next.dateEngine.name !== engine.name) {
+    if (next.dateEngine !== baseEngine && next.dateEngine.name !== baseEngine.name) {
       throw new CalendarConfigurationError(
-        `The date engine cannot change after a calendar is created ("${engine.name}" -> "${next.dateEngine.name}").`,
+        `The date engine cannot change after a calendar is created ("${baseEngine.name}" -> "${next.dateEngine.name}").`,
       )
     }
     for (const feature of features) feature.validateOptions?.(next)

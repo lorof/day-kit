@@ -46,7 +46,7 @@ const month = calendar.getMonthModel()
 | ----------------------------------------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `dateEngine`                                                | required                        | Keep it stable. Replacing it with an engine of another kind throws.                                               |
 | `features`                                                  | required                        | Fixed for the calendar's lifetime (compared element by element).                                                  |
-| `calendarSystem`                                            | `'gregory'`                     | Unsupported values throw `CalendarSystemNotSupportedError`.                                                       |
+| `calendarSystem`                                            | `'gregory'`                     | An id, or `{ calendarSystem, dayAdjustment }`. Unsupported values throw `CalendarSystemNotSupportedError`.        |
 | `locale`                                                    | `'en-US'`                       | Core never reads the host locale.                                                                                 |
 | `timeZone`                                                  | `'UTC'`                         | IANA identifier. Core never reads the host time zone.                                                             |
 | `clock`                                                     | `systemClock`                   | `{ now(): Date }`. Inject a fixed clock for tests and SSR.                                                        |
@@ -140,12 +140,32 @@ createCalendar({
   ("Adar I – Adar II 5784").
 - Any supported calendar system works; the engine must support it (`CalendarSystemNotSupportedError`
   otherwise). A calendar cannot be listed twice or repeat the primary one.
-- `dayAdjustment` shifts that calendar's date by whole days, e.g. `-1` when a Hijri month began a day
-  later than calculated after moon sighting.
+- `dayAdjustment` shifts that calendar's dates by whole days (see below).
 - Display only: selection, navigation, bounds and events always use the primary calendar. An inline
   array with the same content does not recompute models.
 - Labels come from `Intl`. Traditional names that `Intl` does not produce (such as Chinese lunar day
   names, 初一 to 三十) can be built from `fields`.
+
+### Day adjustment
+
+The primary calendar and every secondary calendar take the same shape: an id, or an id with
+`dayAdjustment`. It shifts that calendar's dates by whole days, for example `-1` when a Hijri month began
+a day later than calculated after moon sighting.
+
+```ts
+createCalendar({
+  dateEngine,
+  features: [monthViewFeature],
+  calendarSystem: { calendarSystem: 'islamic-umalqura', dayAdjustment: -1 },
+  secondaryCalendars: [{ calendarSystem: 'islamic-civil', dayAdjustment: -1 }],
+})
+```
+
+- For the primary calendar, everything follows: months start a day later, grids, navigation, `today`,
+  labels and `getDateFields`. Civil days do not move: a cell, a selection, an event or a time-grid
+  column is still the same Date, on the same weekday.
+- For a secondary calendar, only its date in `day.secondary` and `secondaryLabels` moves.
+- `formatDate` applies it; `formatDateTime` formats an instant and does not.
 
 #### Formatting with your own library
 
@@ -464,8 +484,8 @@ type use a factory with a type lambda (see [feature composition](design-decision
 
 ## Measured size
 
-See [performance.md](performance.md): 30.2 kB gzip for a Gregorian date picker (12.1 kB of library code),
-35.9 kB for a week scheduler, 9.6 kB with a custom engine and no polyfill.
+See [performance.md](performance.md): 31.0 kB gzip for a Gregorian date picker (12.9 kB of library code),
+36.7 kB for a week scheduler, 10.3 kB with a custom engine and no polyfill.
 
 ## React (`@day-kit/react`)
 

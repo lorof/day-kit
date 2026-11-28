@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
 import { cn } from '../utils/cn'
 
-const inputClass =
+export const inputClass =
   'rounded-md border border-zinc-200 bg-white px-2 py-1.5 text-sm text-zinc-900 focus:outline-2 focus:outline-offset-1 focus:outline-sky-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100'
-const labelClass = 'flex flex-col gap-1 text-xs font-medium text-zinc-500 dark:text-zinc-400'
+export const labelClass = 'flex flex-col gap-1 text-xs font-medium text-zinc-500 dark:text-zinc-400'
 
 interface SelectFieldProps<TValue extends string> {
   readonly label: string

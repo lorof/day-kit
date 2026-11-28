@@ -44,9 +44,8 @@ export function secondaryDay(
   secondary: ResolvedSecondaryCalendar,
 ): SecondaryDay {
   const { engine } = context
-  const shifted =
-    secondary.dayAdjustment === 0 ? day : engine.add(day, { days: secondary.dayAdjustment })
-  const date = engine.withCalendar(shifted, secondary.calendarSystem)
+  // The adjusted engine applies the calendar's dayAdjustment in withCalendar.
+  const date = engine.withCalendar(day, secondary.calendarSystem)
   const fields = engine.getDateFields(date)
   return {
     calendarSystem: secondary.calendarSystem,

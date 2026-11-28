@@ -76,6 +76,7 @@ function getStructure(context: MonthContext, monthStart: CalendarDate): MonthStr
     `month-structure:${context.engine.toKey(monthStart)}`,
     [
       settings.calendarSystem,
+      settings.adjustmentsKey,
       settings.timeZone,
       settings.weekStartsOn,
       settings.minimalDaysInFirstWeek,
@@ -120,11 +121,11 @@ function decorateMonth(context: MonthContext, structure: MonthStructure): MonthM
         monthLabel: context.formatDate(structure.period.start, { month: 'long' }),
         secondaryLabels: settings.secondaryCalendars.map((secondary) => {
           const { engine } = context
-          const shift = (day: CalendarDate) => engine.add(day, { days: secondary.dayAdjustment })
           const last = engine.add(structure.period.end, { days: -1 })
+          // withCalendar applies the calendar's dayAdjustment (adjusted engine).
           return context.formatDateRange(
-            shift(structure.period.start),
-            shift(last),
+            engine.withCalendar(structure.period.start, secondary.calendarSystem),
+            engine.withCalendar(last, secondary.calendarSystem),
             { month: 'long', year: 'numeric' },
             secondary,
           )
