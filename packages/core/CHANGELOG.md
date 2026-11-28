@@ -1,5 +1,11 @@
 # @day-kit/core
 
+## 1.1.0
+
+### Patch Changes
+
+- @day-kit/date-engine@1.1.0
+
 ## 1.0.1
 
 ### Patch Changes
