@@ -24,7 +24,7 @@ rmSync(work, { recursive: true, force: true })
 mkdirSync(tarballs, { recursive: true })
 
 step('pack')
-for (const name of ['date-engine', 'core', 'react', 'vue']) {
+for (const name of ['date-engine', 'core', 'react', 'vue', 'svelte']) {
   run('pnpm', ['pack', '--pack-destination', tarballs], join(root, 'packages', name))
 }
 const tarball = (name) => {
@@ -46,9 +46,11 @@ writeFileSync(
         '@day-kit/core': tarball('core'),
         '@day-kit/react': tarball('react'),
         '@day-kit/vue': tarball('vue'),
+        '@day-kit/svelte': tarball('svelte'),
         react: '19.3.1',
         'react-dom': '19.3.1',
         vue: '3.5.46',
+        svelte: '5.59.2',
       },
       devDependencies: {
         '@types/react': '19.3.3',
@@ -72,6 +74,9 @@ run('node', ['src/ssr-react.mjs'])
 
 step('vue SSR (adapter)')
 run('node', ['src/ssr-vue.mjs'])
+
+step('svelte SSR (adapter)')
+run('node', ['src/ssr-svelte.mjs'])
 
 step('typescript consumers')
 for (const [moduleResolution, module] of [
@@ -175,6 +180,13 @@ expect(
 const vueDist = readFileSync(join(work, 'node_modules/@day-kit/vue/dist/index.js'), 'utf8')
 expect(/from ["']vue["']/.test(vueDist), '@day-kit/vue must import vue as an external')
 expect(vueDist.length < 8_000, '@day-kit/vue must not bundle vue')
+
+const svelteDist = readFileSync(join(work, 'node_modules/@day-kit/svelte/dist/index.js'), 'utf8')
+expect(
+  /from ["']svelte\/reactivity["']/.test(svelteDist),
+  '@day-kit/svelte must import svelte as an external',
+)
+expect(svelteDist.length < 8_000, '@day-kit/svelte must not bundle svelte')
 
 writeFileSync(join(work, 'results.json'), JSON.stringify(results, null, 2))
 if (failures.length > 0) {

@@ -36,8 +36,8 @@
 
 - **ESM only.** There is no CommonJS build.
 - **React 19 only (verified).** The peer range is `^19.0.0`; React 18 has not been tested.
-- **Adapters exist for React and Vue only.** Other frameworks can use `createCalendar` and `subscribe`
-  directly. The Vue adapter requires Vue 3.5 or later.
+- **Adapters exist for React, Vue and Svelte.** Other frameworks can use `createCalendar` and
+  `subscribe` directly. The Vue adapter requires Vue 3.5 or later, the Svelte adapter Svelte 5.7 or later.
 - **Types are verified with TypeScript 6.0** (`bundler` and `node16` resolution). Earlier versions are
   not tested.
 - **The engine must stay stable.** Replacing the `dateEngine` option with an engine of another kind throws.

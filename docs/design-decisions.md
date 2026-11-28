@@ -264,3 +264,22 @@ never run during render, the same guarantee as in React.
 **Cost.** Any state change invalidates every model read through that calendar; per-model granularity
 would need finer subscriptions. A plain options object is read once, so changing options requires a
 getter or a ref.
+
+## Svelte adapter
+
+**Decision.** `createSvelteCalendar(options)` takes a plain object or a getter. It returns a frozen copy of
+the instance whose methods first read the options getter (applying a changed set with
+`setOptions(…, { notify: false })` and scheduling `commitOptions()` in a microtask) and then call a
+`createSubscriber` subscription to the calendar. `fromCalendar(calendar, selector)` returns `{ current }`
+backed by its own subscriber and compares selections with `isEqual`. The adapter uses no runes and is
+built like the other packages.
+
+**Why.** `createSubscriber` (Svelte 5.7) is Svelte's own bridge for external stores: effects that read the
+calendar re-run on its notifications and unsubscribe when they are destroyed, with no component lifecycle
+code. Reading the options getter at use time makes props and `$state` in it ordinary dependencies, so no
+`$effect` is needed, and the adapter stays plain JavaScript instead of shipping uncompiled `.svelte.js`
+files. The names follow Svelte (`create…`, `from…` like `fromStore`) rather than React's `use…`, with the
+`Svelte` prefix to avoid confusion with core's non-reactive `createCalendar`.
+
+**Cost.** Transitions implied by an options change run one microtask after the render that changed the
+options. As in Vue, any state change invalidates every model read through that calendar.

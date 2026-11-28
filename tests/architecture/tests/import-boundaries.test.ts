@@ -15,7 +15,7 @@ const allowedTemporalEntrypoints = new Set([
 ])
 
 /** Framework adapters: each talks to @day-kit/core and its own framework only. */
-const adapters = ['react', 'vue'] as const
+const adapters = ['react', 'vue', 'svelte'] as const
 
 function packageOf(name: string): RegExp {
   return new RegExp(`^${name.replace('/', '\\/')}(?:\\/.*)?$`)
@@ -91,6 +91,9 @@ describe('import boundaries', () => {
     expect(check('packages/vue/src/x.ts', '@day-kit/date-engine')).toBeDefined()
     expect(check('packages/vue/src/x.ts', 'react')).toBeDefined()
     expect(check('packages/vue/src/x.ts', 'vue')).toBeUndefined()
+    expect(check('packages/svelte/src/x.ts', 'svelte/reactivity')).toBeUndefined()
+    expect(check('packages/svelte/src/x.ts', 'vue')).toBeDefined()
+    expect(check('packages/core/src/x.ts', '@day-kit/svelte')).toBeDefined()
     expect(check('packages/react/src/x.ts', 'react-dom/server')).toBeUndefined()
     expect(
       check('packages/date-engine/src/temporal/x.ts', 'temporal-polyfill/fns/PlainDate'),

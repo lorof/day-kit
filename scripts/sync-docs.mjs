@@ -12,6 +12,7 @@ const files = [
   'packages/core/README.md',
   'packages/react/README.md',
   'packages/vue/README.md',
+  'packages/svelte/README.md',
 ]
 
 for (const file of files) {

@@ -8,6 +8,7 @@ import {
 } from '@day-kit/core'
 import { createTemporalDateEngine } from '@day-kit/core/temporal'
 import { useCalendar } from '@day-kit/react'
+import { createSvelteCalendar } from '@day-kit/svelte'
 import { useCalendar as useVueCalendar } from '@day-kit/vue'
 
 interface Appointment {
@@ -36,6 +37,14 @@ export const vueHook: typeof useVueCalendar = useVueCalendar
 // The Vue adapter infers the calendar type through a getter as well.
 export function vueGetterInference(): 'month' {
   return useVueCalendar(() => ({
+    dateEngine: createTemporalDateEngine(),
+    features: [monthViewFeature] as const,
+  })).getView()
+}
+export const svelteHook: typeof createSvelteCalendar = createSvelteCalendar
+// The Svelte adapter infers the calendar type through a getter as well.
+export function svelteGetterInference(): 'month' {
+  return createSvelteCalendar(() => ({
     dateEngine: createTemporalDateEngine(),
     features: [monthViewFeature] as const,
   })).getView()

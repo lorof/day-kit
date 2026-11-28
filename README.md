@@ -57,7 +57,8 @@ transactions and one notification per change. SSR-safe: no host time zone or clo
 options and callbacks are typed, and options of features you did not install are compile errors.
 
 **Frameworks.** `useCalendar` and `useCalendarState` for React 19 (`@day-kit/react`) and Vue 3
-(`@day-kit/vue`). Anything else can use the core directly with `subscribe`. All packages share one
+(`@day-kit/vue`), and `createSvelteCalendar` and `fromCalendar` for Svelte 5 (`@day-kit/svelte`). Anything
+else can use the core directly with `subscribe`. All packages share one
 version: `@day-kit/vue@1.1.0` goes with `@day-kit/core@1.1.0`.
 
 ## Size
@@ -77,18 +78,20 @@ bundles ([performance.md](docs/performance.md)):
 ```sh
 npm install @day-kit/core @day-kit/react   # React
 npm install @day-kit/core @day-kit/vue     # Vue
+npm install @day-kit/core @day-kit/svelte  # Svelte
 ```
 
 ESM only. Node 20.19 or later, or any bundler. The published types are verified with TypeScript 6.0 under
 `moduleResolution` `bundler` and `node16`. Peer dependencies: React `^19.0.0` for `@day-kit/react`, Vue
-`^3.5.0` for `@day-kit/vue`.
+`^3.5.0` for `@day-kit/vue`, Svelte `^5.7.0` for `@day-kit/svelte`.
 
 ## Quick start
 
 1. Create a **date engine** once, at module scope. `@day-kit/core/temporal-gregorian` supports
    `gregory` and `iso8601` and is the smallest. `@day-kit/core/temporal` supports all 16 calendar systems.
 2. List the **features** you need (at least one view), also at module scope.
-3. Call `useCalendar` (React or Vue) or `createCalendar` (anything else) and render the models.
+3. Call `useCalendar` (React or Vue), `createSvelteCalendar` (Svelte) or `createCalendar` (anything else)
+   and render the models.
 
 ### Date picker
 
@@ -214,20 +217,21 @@ npx shadcn@latest add @day-kit/event-calendar
 Small standalone apps, one use case each. All are built and tested in CI and deployed next to the
 playground ([examples/](examples/)):
 
-| Example                                                      | What it shows                                                                                                                     | Live                                                                |
-| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| [Date picker](examples/date-picker/)                         | A classic single-date picker: one month, previous/next, click to select.                                                          | [open](https://lorof.github.io/day-kit/examples/date-picker/)       |
-| [Range picker](examples/range-picker/)                       | Two months side by side, range selection with bounds, disabled weekends and a hover preview.                                      | [open](https://lorof.github.io/day-kit/examples/range-picker/)      |
-| [Month and year picker](examples/month-year-picker/)         | Pick a month, or jump through a page of years first.                                                                              | [open](https://lorof.github.io/day-kit/examples/month-year-picker/) |
-| [Infinite months](examples/infinite-months/)                 | A virtualized, infinitely scrolling month list (TanStack Virtual) for booking-style range selection.                              | [open](https://lorof.github.io/day-kit/examples/infinite-months/)   |
-| [International calendar](examples/international/)            | Hebrew, Islamic, Persian, Japanese or Gregorian, with the matching locale and RTL.                                                | [open](https://lorof.github.io/day-kit/examples/international/)     |
-| [Week scheduler](examples/scheduler/)                        | Events in a week time grid with layout; clicks create and move events. No drag and drop.                                          | [open](https://lorof.github.io/day-kit/examples/scheduler/)         |
-| [Week scheduler with drag and drop](examples/scheduler-dnd/) | Move and resize events with dnd-kit, driven by interaction sessions with a live snapped preview.                                  | [open](https://lorof.github.io/day-kit/examples/scheduler-dnd/)     |
-| [Virtual agenda](examples/virtual-agenda/)                   | 10,000 events in a virtualized agenda list (TanStack Virtual): normalized and sorted by the library, rendered only where visible. | [open](https://lorof.github.io/day-kit/examples/virtual-agenda/)    |
-| [Controlled state](examples/controlled/)                     | The app owns date and view in React state; the calendar proposes every change.                                                    | [open](https://lorof.github.io/day-kit/examples/controlled/)        |
-| [Custom view](examples/custom-view/)                         | A three-day agenda view written with defineFeature, next to the built-in month view.                                              | [open](https://lorof.github.io/day-kit/examples/custom-view/)       |
-| [Vanilla (no framework)](examples/vanilla/)                  | Core only: a range picker rendered with plain DOM and calendar.subscribe.                                                         | [open](https://lorof.github.io/day-kit/examples/vanilla/)           |
-| [Date picker (Vue)](examples/vue-date-picker/)               | The classic date picker in Vue: a single-file component with useCalendar.                                                         | [open](https://lorof.github.io/day-kit/examples/vue-date-picker/)   |
+| Example                                                      | What it shows                                                                                                                     | Live                                                                 |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| [Date picker](examples/date-picker/)                         | A classic single-date picker: one month, previous/next, click to select.                                                          | [open](https://lorof.github.io/day-kit/examples/date-picker/)        |
+| [Range picker](examples/range-picker/)                       | Two months side by side, range selection with bounds, disabled weekends and a hover preview.                                      | [open](https://lorof.github.io/day-kit/examples/range-picker/)       |
+| [Month and year picker](examples/month-year-picker/)         | Pick a month, or jump through a page of years first.                                                                              | [open](https://lorof.github.io/day-kit/examples/month-year-picker/)  |
+| [Infinite months](examples/infinite-months/)                 | A virtualized, infinitely scrolling month list (TanStack Virtual) for booking-style range selection.                              | [open](https://lorof.github.io/day-kit/examples/infinite-months/)    |
+| [International calendar](examples/international/)            | Hebrew, Islamic, Persian, Japanese or Gregorian, with the matching locale and RTL.                                                | [open](https://lorof.github.io/day-kit/examples/international/)      |
+| [Week scheduler](examples/scheduler/)                        | Events in a week time grid with layout; clicks create and move events. No drag and drop.                                          | [open](https://lorof.github.io/day-kit/examples/scheduler/)          |
+| [Week scheduler with drag and drop](examples/scheduler-dnd/) | Move and resize events with dnd-kit, driven by interaction sessions with a live snapped preview.                                  | [open](https://lorof.github.io/day-kit/examples/scheduler-dnd/)      |
+| [Virtual agenda](examples/virtual-agenda/)                   | 10,000 events in a virtualized agenda list (TanStack Virtual): normalized and sorted by the library, rendered only where visible. | [open](https://lorof.github.io/day-kit/examples/virtual-agenda/)     |
+| [Controlled state](examples/controlled/)                     | The app owns date and view in React state; the calendar proposes every change.                                                    | [open](https://lorof.github.io/day-kit/examples/controlled/)         |
+| [Custom view](examples/custom-view/)                         | A three-day agenda view written with defineFeature, next to the built-in month view.                                              | [open](https://lorof.github.io/day-kit/examples/custom-view/)        |
+| [Vanilla (no framework)](examples/vanilla/)                  | Core only: a range picker rendered with plain DOM and calendar.subscribe.                                                         | [open](https://lorof.github.io/day-kit/examples/vanilla/)            |
+| [Date picker (Vue)](examples/vue-date-picker/)               | The classic date picker in Vue: a single-file component with useCalendar.                                                         | [open](https://lorof.github.io/day-kit/examples/vue-date-picker/)    |
+| [Date picker (Svelte)](examples/svelte-date-picker/)         | The classic date picker in Svelte 5: a component with createSvelteCalendar and runes.                                             | [open](https://lorof.github.io/day-kit/examples/svelte-date-picker/) |
 
 Every code block in this README and in [docs/](docs/) is a file from these examples, and a test fails when
 they drift apart.
@@ -253,6 +257,7 @@ Why things are built the way they are: [design-decisions.md](docs/design-decisio
 | `@day-kit/core`        | `createCalendar`, views, selection, events, time grid, layout, interactions |
 | `@day-kit/react`       | `useCalendar` and `useCalendarState` for React 19                           |
 | `@day-kit/vue`         | `useCalendar` and `useCalendarState` for Vue 3                              |
+| `@day-kit/svelte`      | `createSvelteCalendar` and `fromCalendar` for Svelte 5                      |
 | `@day-kit/date-engine` | Internal date-engine contracts, installed with core. Not for direct use.    |
 
 ## Documentation

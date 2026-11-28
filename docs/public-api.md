@@ -499,3 +499,35 @@ const month = computed(() => calendar.getMonthModel())
   `renderToString`; pass `timeZone` and a fixed `clock` for hydration-stable output.
 - Vue is a peer dependency (`^3.5.0`). The full example is
   [examples/vue-date-picker](../examples/vue-date-picker/).
+
+## Svelte (`@day-kit/svelte`)
+
+```svelte
+<script lang="ts">
+  import { monthViewFeature } from '@day-kit/core'
+  import { createTemporalDateEngine } from '@day-kit/core/temporal'
+  import { createSvelteCalendar, fromCalendar } from '@day-kit/svelte'
+
+  let { locale }: { locale: string } = $props()
+  const dateEngine = createTemporalDateEngine() // module scope in a real app
+  const features = [monthViewFeature] as const
+
+  // A getter keeps options reactive; a plain object is read once.
+  const calendar = createSvelteCalendar(() => ({ dateEngine, features, locale, selectionMode: 'single' }))
+  const month = $derived(calendar.getMonthModel())
+  const view = fromCalendar(calendar, (state) => state.view) // view.current
+</script>
+```
+
+- `createSvelteCalendar(options)` accepts a plain object or a getter and returns the calendar instance.
+  The names follow Svelte's conventions (`create…`, `from…` with `{ current }`), not React's `use…`.
+- Every method call is reactive through `createSubscriber` from `svelte/reactivity`: templates,
+  `$derived` and `$effect` that read models re-run when the state or the options change. The
+  subscription ends when no effect reads the calendar any more.
+- The options getter is read when the calendar is used, so props and `$state` in it are tracked like any
+  other dependency. Option-driven transitions (time-zone change) and their callbacks run in a microtask,
+  never during rendering.
+- `fromCalendar(calendar, selector, isEqual?)` returns `{ current }`, which changes only when the
+  selected value changes.
+- No runes inside the adapter: it is plain JavaScript and works in any Svelte 5.7+ project, including
+  SSR (`svelte/server`). The full example is [examples/svelte-date-picker](../examples/svelte-date-picker/).

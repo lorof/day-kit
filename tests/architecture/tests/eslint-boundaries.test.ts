@@ -48,6 +48,10 @@ const cases: [file: string, specifier: string, expectError: boolean][] = [
   ['packages/vue/src/index.ts', 'react', true],
   ['packages/vue/src/index.ts', 'vue', false],
   ['packages/vue/src/index.ts', '@day-kit/core', false],
+  ['packages/core/src/index.ts', '@day-kit/svelte', true],
+  ['packages/svelte/src/index.ts', '@day-kit/date-engine', true],
+  ['packages/svelte/src/index.ts', 'react', true],
+  ['packages/svelte/src/index.ts', 'svelte/reactivity', false],
 ]
 
 describe('eslint boundary rules', () => {

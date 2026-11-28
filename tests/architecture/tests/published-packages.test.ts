@@ -11,7 +11,7 @@ interface PackageJson {
   peerDependencies?: Record<string, string>
 }
 
-const packages = ['date-engine', 'core', 'react', 'vue'] as const
+const packages = ['date-engine', 'core', 'react', 'vue', 'svelte'] as const
 
 function readPackageJson(name: string): PackageJson {
   return JSON.parse(readRepoFile(`packages/${name}/package.json`)) as PackageJson
@@ -48,11 +48,18 @@ describe('published packages', () => {
     expect(readPackageJson('core').dependencies ?? {}).not.toHaveProperty('vue')
   })
 
+  it('keeps svelte a peer dependency of the Svelte adapter only', () => {
+    expect(readPackageJson('svelte').peerDependencies).toHaveProperty('svelte')
+    expect(readPackageJson('svelte').dependencies).not.toHaveProperty('svelte')
+    expect(readPackageJson('core').dependencies ?? {}).not.toHaveProperty('svelte')
+  })
+
   it('declares temporal-polyfill only in date-engine', () => {
     expect(readPackageJson('date-engine').dependencies).toHaveProperty('temporal-polyfill')
     expect(readPackageJson('core').dependencies ?? {}).not.toHaveProperty('temporal-polyfill')
     expect(readPackageJson('react').dependencies ?? {}).not.toHaveProperty('temporal-polyfill')
     expect(readPackageJson('vue').dependencies ?? {}).not.toHaveProperty('temporal-polyfill')
+    expect(readPackageJson('svelte').dependencies ?? {}).not.toHaveProperty('temporal-polyfill')
   })
 
   it.each(packages)('%s declarations do not reference Temporal types', (name) => {

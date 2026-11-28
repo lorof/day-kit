@@ -98,7 +98,7 @@ export default tseslint.config(
           patterns: [
             temporalBan,
             frameworkBan,
-            upwardBan(['@day-kit/core', '@day-kit/react', '@day-kit/vue']),
+            upwardBan(['@day-kit/core', '@day-kit/react', '@day-kit/vue', '@day-kit/svelte']),
           ],
         },
       ],
@@ -118,7 +118,7 @@ export default tseslint.config(
                 'Use temporal-polyfill/implementation or temporal-polyfill/full/implementation only (design decision: polyfill entrypoints).',
             },
             frameworkBan,
-            upwardBan(['@day-kit/core', '@day-kit/react', '@day-kit/vue']),
+            upwardBan(['@day-kit/core', '@day-kit/react', '@day-kit/vue', '@day-kit/svelte']),
           ],
         },
       ],
@@ -135,7 +135,7 @@ export default tseslint.config(
             temporalBan,
             frameworkBan,
             engineImplementationBan,
-            upwardBan(['@day-kit/react', '@day-kit/vue']),
+            upwardBan(['@day-kit/react', '@day-kit/vue', '@day-kit/svelte']),
           ],
         },
       ],
@@ -194,6 +194,37 @@ export default tseslint.config(
                 '@angular/*',
               ],
               message: 'The Vue adapter imports Vue only.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  // Boundary: svelte adapter
+  {
+    files: ['packages/svelte/**'],
+    languageOptions: { globals: { ...globals.browser } },
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            temporalBan,
+            {
+              group: ['@day-kit/date-engine', '@day-kit/date-engine/*'],
+              message: 'The Svelte adapter talks to @day-kit/core only.',
+            },
+            {
+              group: [
+                'react',
+                'react/*',
+                'react-dom',
+                'react-dom/*',
+                'vue',
+                'solid-js',
+                '@angular/*',
+              ],
+              message: 'The Svelte adapter imports Svelte only.',
             },
           ],
         },
