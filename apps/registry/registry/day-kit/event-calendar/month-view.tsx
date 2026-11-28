@@ -137,7 +137,8 @@ function MoreEvents(props: {
           setOpen(!open)
         }}
       >
-        +{hidden.length} more
+        {/* <bdi>: the "+N" keeps its order inside right-to-left text. */}
+        <bdi>+{hidden.length} more</bdi>
       </button>
       {open ? (
         <div

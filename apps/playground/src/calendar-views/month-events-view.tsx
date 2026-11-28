@@ -115,7 +115,7 @@ function MoreCell(props: {
           props.onToggle(!props.isOpen)
         }}
       >
-        +{hidden.length} more
+        <bdi>+{hidden.length} more</bdi>
       </button>
       {props.isOpen ? (
         <>

@@ -21,19 +21,20 @@ export function EventChip(props: {
   readonly className?: string
 }): ReactNode {
   return (
+    // A flex gap (not a margin on the time) keeps time and title apart in both directions, also
+    // when a Latin title sits inside a right-to-left calendar.
     <div
       className={cn(
-        'truncate rounded-md border-s-[3px] px-1.5 text-xs leading-5 font-medium',
+        'flex min-w-0 gap-1 overflow-hidden rounded-md border-s-[3px] px-1.5 text-xs leading-5 font-medium',
+        props.stacked ? 'flex-col gap-0' : 'items-baseline',
         eventColors[props.color ?? 'blue'],
         props.continuesBefore && 'rounded-s-none',
         props.continuesAfter && 'rounded-e-none',
         props.className,
       )}
     >
-      {props.time === undefined ? null : (
-        <span className={cn('me-1 opacity-70', props.stacked && 'block')}>{props.time}</span>
-      )}
-      {props.title}
+      {props.time === undefined ? null : <span className="shrink-0 opacity-70">{props.time}</span>}
+      <span className={cn('min-w-0', !props.stacked && 'truncate')}>{props.title}</span>
     </div>
   )
 }
