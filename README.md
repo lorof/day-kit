@@ -1,51 +1,84 @@
 # day-kit
 
-A headless, framework-agnostic calendar engine for TypeScript. One core powers date pickers, range
-pickers, month and year overviews and week schedulers with events in 16 calendar systems. The core owns
-dates, state, navigation and layout math. Your components own the markup, styles and interaction.
+[![npm](https://img.shields.io/npm/v/@day-kit/core)](https://www.npmjs.com/package/@day-kit/core)
+[![CI](https://github.com/lorof/day-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/lorof/day-kit/actions/workflows/ci.yml)
+[![license](https://img.shields.io/npm/l/@day-kit/core)](LICENSE)
 
-## Why
+A headless calendar engine for TypeScript. One core powers date pickers, range pickers, month and year
+overviews and week schedulers with events, in 16 calendar systems and any time zone. day-kit owns the
+dates, state, navigation and layout math; your components own the markup, styles and interaction.
 
-Most calendar components ship UI and quietly assume the Gregorian calendar, the host time zone and
-24-hour days. This library takes the opposite approach:
+**[Open the playground →](https://lorof.github.io/day-kit/)**
 
-- **Headless.** Models are plain data (`MonthModel`, `DayCell`, `TimeGridColumn` and so on). There is no
-  DOM, CSS or framework in core.
-- **Correct dates.** Calendar arithmetic comes from Temporal (through `temporal-polyfill`), so Hebrew
-  leap months, Japanese eras, 23- and 25-hour days and repeated DST hours work everywhere.
-- **Native `Date` in, native `Date` out.** Temporal types never appear in the public API, so a future
-  switch to native Temporal changes nothing for you.
-- **Pay for what you use.** Views and event features are opt-in and tree-shaken. A date picker does not
-  ship the scheduler.
-- **Your data stays yours.** Events are read through accessors and never mutated. Edits arrive as
-  proposals, and you decide what to persist.
+![The day-kit playground: a week scheduler with timed and all-day events](docs/assets/playground-week.png)
 
-## Principles
+## Features
 
-- The time zone, locale and calendar system are explicit options. Core never reads the host time zone or
-  locale, so server and client render the same output.
-- A day is a civil day in the configured zone, not 24 hours ([date-semantics.md](docs/date-semantics.md)).
-- State can be uncontrolled, fully controlled or controlled per slice.
-- Features declare their options, state and API, and TypeScript infers the calendar type from them.
-- Accessibility (roles, labels, keyboard navigation, focus) is the consumer's responsibility. The models
-  provide the data you need for it ([accessibility.md](docs/accessibility.md)).
+**Views.** Day, week (or a workweek with `visibleWeekdays`), month (several months side by side, ISO or
+locale week numbers, fixed six-week grids), month picker, year and a page of years. Add your own views
+with the same contract the built-in ones use ([features.md](docs/features.md)).
 
-## Packages
+**Date selection.** Single, multiple or range, by day, month or year. `minDate`/`maxDate`,
+`isDateDisabled`, minimum and maximum range length, a limit on multiple selections, a policy for ranges
+that cross disabled days, and a hover preview while a range is open.
 
-| Package                | Contents                                                                               |
-| ---------------------- | -------------------------------------------------------------------------------------- |
-| `@day-kit/core`        | `createCalendar`, views, selection, events, time grid, layout, interactions            |
-| `@day-kit/react`       | `useCalendar` and `useCalendarState` for React 19                                      |
-| `@day-kit/date-engine` | Internal date-engine contracts, installed as a dependency of core. Not for direct use. |
+**16 calendar systems.** `gregory`, `iso8601`, `buddhist`, `chinese`, `coptic`, `dangi`, `ethiopic`,
+`ethioaa`, `hebrew`, `indian`, `islamic-civil`, `islamic-tbla`, `islamic-umalqura`, `japanese`, `persian`
+and `roc`. Leap months (Hebrew Adar I, Chinese M06L), 13-month years and eras that change mid-year
+(Japanese Reiwa) are handled by calendar arithmetic, never by Gregorian approximations
+([calendar-systems.md](docs/calendar-systems.md)).
+
+**Localization.** Labels come from `Intl` in the configured locale and calendar. The first day of the
+week, the weekend and week numbering follow the locale unless you override them, and RTL locales report
+`direction: 'rtl'`.
+
+**Time zones and DST.** Any IANA time zone, set explicitly and never read from the host. A day is a civil
+day: 23- and 25-hour days, nonexistent and repeated hours and days skipped by a zone (Pacific/Apia, 2011)
+are modelled exactly. Changing the zone keeps the selected civil day ([date-semantics.md](docs/date-semantics.md)).
+
+**Events.** Your own objects, read through accessors and never mutated. Invalid events are excluded and
+reported. Queries by day or range, segments split at day boundaries, all-day events as civil-day spans.
+
+**Event layout.** Overlapping timed events get columns, and all-day and month-row events get lanes, with
+a configurable lane limit and the hidden events per day for a "+N more" popover. Deterministic for any
+input order, and replaceable with your own algorithm.
+
+**Time grids.** Slots of any length between `startTime` and `endTime`, aligned to the wall clock across
+DST transitions, on the same minute axis as the event layout.
+
+**Interactions.** Move, resize, create and delete events, with snapping, built-in rules and your own
+validation. Changes arrive as proposals in callbacks, so persistence stays yours. Drag-and-drop gestures
+map to framework-agnostic sessions with a live preview: use any DnD library (the playground uses dnd-kit).
+
+**State.** Uncontrolled, fully controlled or controlled per slice (`date`, `view`, `selection`, …), with
+transactions and one notification per change. SSR-safe: no host time zone or clock is read implicitly.
+
+**Types.** The calendar type is inferred from the features you install: `getView()`, `getViewModel()`,
+options and callbacks are typed, and options of features you did not install are compile errors.
+
+**React.** `useCalendar` and `useCalendarState` for React 19. Other frameworks can use the core directly
+with `subscribe`.
+
+## Size
+
+Views and features are tree-shaken: you ship only what you import. Measured as minified + gzip consumer
+bundles ([performance.md](docs/performance.md)):
+
+| Use case                                                 | Total   | Library code (without the polyfill) |
+| -------------------------------------------------------- | ------- | ----------------------------------- |
+| Date picker, Gregorian engine                            | 30.0 kB | 11.9 kB                             |
+| Week scheduler (events, layout, interactions), Gregorian | 35.8 kB | 17.8 kB                             |
+| Month view with all 16 calendar systems                  | 33.7 kB | 11.9 kB                             |
+| Month view with your own date engine (no polyfill)       | 9.4 kB  | 9.4 kB                              |
 
 ## Installation
 
 ```sh
-pnpm add @day-kit/core @day-kit/react
+npm install @day-kit/core @day-kit/react
 ```
 
-ESM only. Requires Node 20.19 or later, or any bundler. The published types are verified with TypeScript 6.0 under
-`moduleResolution` `bundler` and `node16`. React is a peer dependency (`^19.0.0`).
+ESM only. Node 20.19 or later, or any bundler. The published types are verified with TypeScript 6.0 under
+`moduleResolution` `bundler` and `node16`. React is a peer dependency (`^19.0.0`) of `@day-kit/react`.
 
 ## Quick start
 
@@ -116,147 +149,10 @@ export function DatePicker(props: { readonly onChange: (date: Date | null) => vo
 }
 ```
 
-This picker costs 30.0 kB gzip in total, of which 11.9 kB is library code and the rest is the Gregorian
-polyfill ([performance.md](docs/performance.md)).
-
-### Event calendar
-
-Events are your own objects. The calendar normalizes them, splits them into day segments, lays them out
-in lanes and columns, and reports edits as proposals.
-
-<!-- example: examples/src/event-calendar.tsx -->
-
-```tsx
-import {
-  eventInteractionsFeature,
-  eventLayoutFeature,
-  eventsFeature,
-  timeGridFeature,
-  weekViewFeature,
-  type EventChangeProposal,
-  type EventCreateProposal,
-} from '@day-kit/core'
-import { createTemporalDateEngine } from '@day-kit/core/temporal'
-import { useCalendar } from '@day-kit/react'
-import type { ReactNode } from 'react'
-
-/** Your own data shape: the calendar reads it through accessors and never mutates it. */
-export interface Appointment {
-  readonly id: string
-  readonly title: string
-  readonly startsAt: Date
-  readonly endsAt: Date
-  readonly allDay: boolean
-}
-
-const dateEngine = createTemporalDateEngine()
-const appointments = eventsFeature<Appointment>()
-const features = [
-  weekViewFeature,
-  timeGridFeature,
-  appointments,
-  eventLayoutFeature(appointments),
-  eventInteractionsFeature(appointments),
-] as const
-
-const pxPerMinute = 1
-
-export function WeekScheduler(props: {
-  readonly events: readonly Appointment[]
-  readonly onEventChange: (change: EventChangeProposal<Appointment>) => void
-  readonly onEventCreate: (draft: EventCreateProposal) => void
-}): ReactNode {
-  const calendar = useCalendar({
-    dateEngine,
-    features,
-    locale: 'en-US',
-    timeZone: 'Asia/Tashkent',
-    initialState: { view: 'week' },
-    events: props.events,
-    getEventId: (event) => event.id,
-    getEventStart: (event) => event.startsAt,
-    getEventEnd: (event) => event.endsAt,
-    getEventAllDay: (event) => event.allDay,
-    slotDurationMinutes: 30,
-    startTime: '08:00',
-    endTime: '18:00',
-    onEventChange: props.onEventChange,
-    onEventCreate: props.onEventCreate,
-  })
-  const week = calendar.getWeekModel()
-  const allDay = calendar.getRowEventLayout({ days: week.days, include: 'all-day' })
-
-  return (
-    <div>
-      <h2>{week.label}</h2>
-      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${week.days.length}, 1fr)` }}>
-        {allDay.placements
-          .filter((placement) => !placement.isHidden)
-          .map((placement) => (
-            <div
-              key={placement.segment.id}
-              style={{
-                gridColumn: `${placement.startColumn + 1} / span ${placement.columnSpan}`,
-                gridRow: placement.lane + 1,
-              }}
-            >
-              {placement.segment.event.original.title}
-            </div>
-          ))}
-      </div>
-      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${week.days.length}, 1fr)` }}>
-        {calendar.getTimeGrid().columns.map((column) => (
-          <div
-            key={column.id}
-            style={{ position: 'relative', height: column.durationMinutes * pxPerMinute }}
-          >
-            {column.slots.map((slot) => (
-              <button
-                key={slot.id}
-                type="button"
-                aria-label={`New event at ${slot.label}`}
-                style={{
-                  position: 'absolute',
-                  top: slot.offsetMinutes * pxPerMinute,
-                  height: slot.durationMinutes * pxPerMinute,
-                  width: '100%',
-                }}
-                onClick={() => calendar.createEvent({ start: slot.start, end: slot.end })}
-              />
-            ))}
-            {calendar.getTimedEventLayout(column).map((item) => (
-              <button
-                key={item.segment.id}
-                type="button"
-                style={{
-                  position: 'absolute',
-                  top: item.startOffsetMinutes * pxPerMinute,
-                  height: item.durationMinutes * pxPerMinute,
-                  left: `${(item.column / item.columnCount) * 100}%`,
-                  width: `${(item.columnSpan / item.columnCount) * 100}%`,
-                }}
-                // A real app would drag here (see beginEventMove); a click moves it by a day.
-                onClick={() => calendar.moveEventBy(item.segment.event.id, { days: 1 })}
-              >
-                {item.segment.event.original.title}
-              </button>
-            ))}
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-```
-
-For drag and drop, use interaction sessions (`beginEventMove`, `beginEventResize`, `beginEventCreate`).
-They handle snapping, DST and validation, and publish a live preview. The playground wires them to
-dnd-kit. See [public-api.md](docs/public-api.md#interaction-sessions-framework-agnostic-gestures).
-
 ### International calendar
 
-The calendar system, locale and time zone are options, and everything else follows. This example works
-without React:
+The calendar system, locale and time zone are options; everything else follows. This one runs without
+React:
 
 <!-- example: examples/src/international.ts -->
 
@@ -282,91 +178,59 @@ export function hebrewYearOverview(date: Date): { title: string; months: string[
 }
 ```
 
-### Controlled state
+**More examples:** a week scheduler with events and a fully controlled calendar are in
+[docs/examples.md](docs/examples.md), and a custom view in [features.md](docs/features.md#custom-features-and-views).
+Every example in the docs is type-checked and tested in [examples/](examples/), and a test fails when the
+docs drift from the code.
 
-<!-- example: examples/src/controlled.tsx -->
+## Design principles
 
-```tsx
-import { monthViewFeature, weekViewFeature, type CalendarCoreState } from '@day-kit/core'
-import { createGregorianDateEngine } from '@day-kit/core/temporal-gregorian'
-import { useCalendar } from '@day-kit/react'
-import { useState, type ReactNode } from 'react'
+- **Headless.** Models are plain data (`MonthModel`, `DayCell`, `TimeGridColumn`, …). No DOM, CSS or
+  framework in core.
+- **Correct dates.** Calendar arithmetic comes from Temporal (through `temporal-polyfill`).
+- **Native `Date` in, native `Date` out.** Temporal types never appear in the public API, so a future
+  switch to native Temporal changes nothing for you.
+- **Explicit configuration.** Time zone, locale, calendar system and clock are options, so server and
+  client render the same output.
+- **Accessibility is yours.** The models provide labels, flags and direction; roles, keyboard navigation
+  and focus belong to your components ([accessibility.md](docs/accessibility.md)).
 
-const dateEngine = createGregorianDateEngine()
-const features = [monthViewFeature, weekViewFeature] as const
+Why things are built the way they are: [design-decisions.md](docs/design-decisions.md).
 
-type View = 'month' | 'week'
+## Packages
 
-/** The app owns `date` and `view`; the calendar proposes changes through `onStateChange`. */
-export function ControlledCalendar(props: { readonly initialDate: Date }): ReactNode {
-  const [state, setState] = useState<CalendarCoreState<View>>({
-    date: props.initialDate,
-    view: 'month',
-  })
-  const calendar = useCalendar({
-    dateEngine,
-    features,
-    timeZone: 'UTC',
-    state,
-    onStateChange: (next) => {
-      setState({ date: next.date, view: next.view })
-    },
-  })
-
-  // `getViewModel()` is a union of the installed views' models, discriminated by `view`.
-  const model = calendar.getViewModel()
-  const title = model.view === 'week' ? model.week.label : calendar.getMonthModel().label
-
-  return (
-    <div>
-      <h2>{title}</h2>
-      <button type="button" onClick={calendar.next}>
-        Next
-      </button>
-      <button
-        type="button"
-        onClick={() => {
-          setState((current) => ({ ...current, view: current.view === 'month' ? 'week' : 'month' }))
-        }}
-      >
-        Toggle view
-      </button>
-    </div>
-  )
-}
-```
-
-These examples are type-checked and tested in [examples/](examples/). A test fails when this README
-drifts from them.
+| Package                | Contents                                                                    |
+| ---------------------- | --------------------------------------------------------------------------- |
+| `@day-kit/core`        | `createCalendar`, views, selection, events, time grid, layout, interactions |
+| `@day-kit/react`       | `useCalendar` and `useCalendarState` for React 19                           |
+| `@day-kit/date-engine` | Internal date-engine contracts, installed with core. Not for direct use.    |
 
 ## Documentation
 
 | Topic                                                                                    | Where                                                |
 | ---------------------------------------------------------------------------------------- | ---------------------------------------------------- |
 | Every option, method and model                                                           | [docs/public-api.md](docs/public-api.md)             |
+| More examples (scheduler, controlled state)                                              | [docs/examples.md](docs/examples.md)                 |
 | Features, presets, tree-shaking, custom features and views                               | [docs/features.md](docs/features.md)                 |
-| Layers, boundaries, state management                                                     | [docs/architecture.md](docs/architecture.md)         |
 | Native `Date`, civil days, intervals, time zones and DST, week numbering, all-day events | [docs/date-semantics.md](docs/date-semantics.md)     |
 | Calendar systems                                                                         | [docs/calendar-systems.md](docs/calendar-systems.md) |
+| Layers and boundaries                                                                    | [docs/architecture.md](docs/architecture.md)         |
+| Why it is built this way                                                                 | [docs/design-decisions.md](docs/design-decisions.md) |
 | The date engine and the native Temporal migration                                        | [docs/date-engine.md](docs/date-engine.md)           |
 | Accessibility responsibilities                                                           | [docs/accessibility.md](docs/accessibility.md)       |
 | Bundle sizes and performance                                                             | [docs/performance.md](docs/performance.md)           |
 | Known limitations                                                                        | [docs/limitations.md](docs/limitations.md)           |
-| Why it is built this way                                                                 | [docs/design-decisions.md](docs/design-decisions.md) |
 
 ## Playground
 
-Try it online: **https://lorof.github.io/day-kit/**. To run it locally:
+Online: **https://lorof.github.io/day-kit/**. Every view, all 16 calendar systems, time zones with DST
+edge cases, selection modes, events with drag and drop, controlled state and a devtools panel with the
+live state and models. To run it locally:
 
 ```sh
 pnpm install
 pnpm dev
 ```
-
-`pnpm dev` builds the packages in watch mode and starts the playground at http://localhost:5173. The
-playground has every view, all 16 calendar systems, time zones (including DST edge cases), selection
-modes, events with drag and drop, controlled state and a devtools panel that shows the live state and
-models.
 
 ## Development
 
@@ -375,6 +239,7 @@ models.
 | `pnpm check`           | format check, lint, typecheck, build and every test                  |
 | `pnpm verify:packages` | packs the packages and checks them as a consumer (types, SSR, sizes) |
 | `pnpm changeset`       | records a change for the next release                                |
+| `pnpm docs:sync`       | copies the tested examples into the docs                             |
 
 ## License
 

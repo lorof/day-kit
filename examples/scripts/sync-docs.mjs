@@ -7,6 +7,7 @@ const root = join(import.meta.dirname, '..', '..')
 const marker = /<!-- example: (\S+) -->\s*```(\w*)\n[\s\S]*?```/g
 const files = [
   'README.md',
+  'docs/examples.md',
   'docs/features.md',
   'packages/core/README.md',
   'packages/react/README.md',
