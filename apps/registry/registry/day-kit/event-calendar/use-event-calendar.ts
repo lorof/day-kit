@@ -91,6 +91,7 @@ export function useEventCalendar(options: EventCalendarOptions): EventCalendarIn
       view: options.defaultView ?? 'week',
       ...(options.defaultDate === undefined ? {} : { date: options.defaultDate }),
     },
+    // The all-day strip of week and day views; month cells fit their height (useRowLaneLimit).
     maxEventLanes: 3,
     slotDurationMinutes: 30,
     snapDurationMinutes: 15,

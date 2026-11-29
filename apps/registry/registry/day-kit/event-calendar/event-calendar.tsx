@@ -39,7 +39,7 @@ export function EventCalendar(
     // header, grids and events mirror together, whatever the page direction is.
     <div
       dir={calendar.getLocalization().direction}
-      className={cn('bg-background text-foreground', props.className)}
+      className={cn('bg-background text-foreground flex flex-col', props.className)}
     >
       <CalendarHeader calendar={calendar} />
       <DragDropProvider {...dnd}>

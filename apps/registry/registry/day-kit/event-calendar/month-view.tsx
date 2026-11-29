@@ -1,5 +1,6 @@
 import type { DayCell, EventSegment, RowEventPlacement, WeekRow } from '@day-kit/core'
 import { pointerIntersection } from '@dnd-kit/collision'
+import { useRowLaneLimit } from '@day-kit/react'
 import { useDraggable, useDroppable } from '@dnd-kit/react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 // Only the class generator: it is the same in every shadcn base (Radix, Base UI, React Aria).
@@ -76,6 +77,8 @@ function EventBar(props: {
       ref={ref}
       type="button"
       className={cn('z-10 cursor-grab px-0.5 text-start', isDragging && 'opacity-40')}
+      // The lane, for useRowLaneLimit: it measures where lanes start and how far apart they are.
+      data-lane={placement.lane}
       style={{
         gridColumn: `${String(placement.startColumn + 1)} / span ${String(placement.columnSpan)}`,
         gridRow: placement.lane + 2,
@@ -134,6 +137,8 @@ function MoreEvents(props: {
       <button
         type="button"
         aria-expanded={open}
+        // Measured by useRowLaneLimit: its height stays free under the lanes.
+        data-lane-more=""
         className="text-muted-foreground hover:bg-accent mx-0.5 rounded-sm px-1 text-start text-[11px] font-medium"
         onClick={() => {
           setOpen(!open)
@@ -193,17 +198,22 @@ function Week(props: {
   readonly week: WeekRow
 }): ReactNode {
   const { calendar, week } = props
-  const layout = calendar.getRowEventLayout({ days: week.days })
+  const row = useRef<HTMLDivElement>(null)
+  // As many lanes as fit the cell, measured from the rendered events: no pixel constants here.
+  const maxLanes = useRowLaneLimit(row)
+  const layout = calendar.getRowEventLayout({ days: week.days, maxLanes })
   const preview = calendar.getPreviewInRow(week.days)
   // The drag preview overlays the target days and never adds a lane: no layout shift.
   const lanes = layout.laneCount
   const secondaryCount = week.days[0]?.secondary.length ?? 0
   return (
     <div
-      className="border-border grid min-h-24 grid-cols-7 border-t"
+      ref={row}
+      className="border-border grid min-h-0 grid-cols-7 border-t"
       style={{
         // The day-number row grows by one line per secondary calendar, so events never cover it.
-        gridTemplateRows: `${String(2 + 0.75 * secondaryCount)}rem repeat(${String(lanes)}, 1.5rem) 1.5rem`,
+        // Lanes are as tall as their events; the rest of the cell holds "+N more".
+        gridTemplateRows: `${String(2 + 0.75 * secondaryCount)}rem repeat(${String(lanes)}, auto) minmax(0, 1fr)`,
       }}
     >
       {week.days.map((day, column) => (
@@ -250,15 +260,22 @@ export function MonthView(props: { readonly calendar: EventCalendarInstance }): 
   const { calendar } = props
   const month = calendar.getMonthModel()
   return (
-    <div className="select-none">
+    // Fills the calendar's height when it has one (className="h-[720px]"), 36rem otherwise.
+    <div className="flex min-h-0 flex-[1_1_36rem] flex-col select-none">
       <div className="text-muted-foreground grid grid-cols-7 pb-1 text-center text-xs font-medium">
         {month.weekdays.map((weekday) => (
           <div key={weekday.weekday}>{weekday.shortLabel}</div>
         ))}
       </div>
-      {month.weeks.map((week) => (
-        <Week key={week.id} calendar={calendar} week={week} />
-      ))}
+      {/* Weeks share the height equally, whatever their events: the cells decide what fits. */}
+      <div
+        className="grid min-h-0 flex-1"
+        style={{ gridTemplateRows: `repeat(${String(month.weeks.length)}, minmax(0, 1fr))` }}
+      >
+        {month.weeks.map((week) => (
+          <Week key={week.id} calendar={calendar} week={week} />
+        ))}
+      </div>
     </div>
   )
 }

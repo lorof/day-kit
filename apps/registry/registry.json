@@ -9,8 +9,8 @@
       "title": "Event calendar",
       "description": "Month, week and day views with drag and drop. Time zones, DST, 16 calendar systems and right-to-left locales come from day-kit; the component is markup you own. Works with Radix, Base UI and React Aria.",
       "dependencies": [
-        "@day-kit/core@^1.5.0",
-        "@day-kit/react@^1.5.0",
+        "@day-kit/core@^1.8.0",
+        "@day-kit/react@^1.8.0",
         "@dnd-kit/collision@^0.5.3",
         "@dnd-kit/dom@^0.5.3",
         "@dnd-kit/react@^0.5.3",
