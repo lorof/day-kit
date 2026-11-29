@@ -316,3 +316,21 @@ differ per product and belong to the app or to a package on top (such as a Gantt
 
 **Cost.** Durations within a day are proportional to its real length, so an hour on a 25-hour day is a
 little narrower than on a normal day at the day scale; use the hour scale where hours must be equal.
+
+## Lane limit measured in the adapters
+
+**Decision.** `getRowEventLayout` takes `maxLanes` per call; `maxEventLanes` stays as the default for
+every row. How many lanes fit a cell is measured by the adapters (`useRowLaneLimit`,
+`createRowLaneLimit`) from the rendered DOM: the top of lane 0, the distance between lanes 0 and 1 and
+the height of "+N more", marked with `data-lane` and `data-lane-more`. The measuring code is one file
+copied into each adapter (`row-lane-observer.ts`); an architecture test keeps the copies identical.
+
+**Why.** "As many events as fit", like FullCalendar's `dayMaxEvents: true`, depends on rendered sizes.
+The core stays free of DOM, so the measurement belongs where the DOM is. Measuring positions instead of
+taking pixel constants keeps sizes in one place (CSS) and counts gaps, margins and fonts as they are. A
+per-row limit, instead of writing the measurement into the calendar options, keeps each row independent
+and leaves the calendar options alone. Reserving one lane's height for "+N more" before it has ever
+been rendered keeps the count from oscillating.
+
+**Cost.** Three copies of about 100 lines, held together by a test rather than a shared package. The
+row's height has to come from its container; a row that grows with its content always fits everything.

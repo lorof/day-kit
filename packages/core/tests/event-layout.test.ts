@@ -251,6 +251,35 @@ describe('row layout', () => {
     ])
   })
 
+  it('takes a per-row lane limit over maxEventLanes', () => {
+    const calendar = scheduler(
+      [
+        allDay('long', '2026-06-01', '2026-06-05'),
+        allDay('mid', '2026-06-02', '2026-06-04'),
+        allDay('short', '2026-06-03', '2026-06-04'),
+      ],
+      { maxEventLanes: 2, initialState: { date: at('12:00'), view: 'week' } },
+    )
+    const days = calendar.getWeekModel().days
+    const one = calendar.getRowEventLayout({ days, maxLanes: 1 })
+    expect(one.laneCount).toBe(1)
+    expect(one.hiddenCountByDay).toEqual([0, 1, 2, 0, 0, 0, 0])
+    const three = calendar.getRowEventLayout({ days, maxLanes: 3 })
+    expect(three.laneCount).toBe(3)
+    expect(three.hiddenCountByDay).toEqual([0, 0, 0, 0, 0, 0, 0])
+    // Without maxLanes the option applies, and each limit keeps its own memo entry.
+    expect(calendar.getRowEventLayout({ days }).laneCount).toBe(2)
+    expect(calendar.getRowEventLayout({ days, maxLanes: 1 })).toBe(one)
+    expect(calendar.getRowEventLayout({ days, maxLanes: undefined }).laneCount).toBe(2)
+  })
+
+  it('rejects an invalid per-row lane limit', () => {
+    const calendar = scheduler([], { initialState: { date: at('12:00'), view: 'week' } })
+    const days = calendar.getWeekModel().days
+    expect(() => calendar.getRowEventLayout({ days, maxLanes: 0 })).toThrow('maxLanes')
+    expect(() => calendar.getRowEventLayout({ days, maxLanes: 1.5 })).toThrow('maxLanes')
+  })
+
   it('honours a custom event order before the id tie-break', () => {
     const calendar = scheduler(
       [allDay('a', '2026-06-01', '2026-06-02'), allDay('b', '2026-06-01', '2026-06-02')],
@@ -317,6 +346,56 @@ describe('layout properties', () => {
         }
       }),
       { seed: 20261128, numRuns: 120 },
+    )
+  })
+
+  const dayEvents = fc
+    .array(
+      fc.record({ start: fc.integer({ min: 0, max: 8 }), length: fc.integer({ min: 1, max: 5 }) }),
+      { maxLength: 25 },
+    )
+    .map((list): CalendarEvent[] =>
+      list.map((event, index) => ({
+        id: `d${index}`,
+        start: new Date(Date.UTC(2026, 5, 1 + event.start)),
+        end: new Date(Date.UTC(2026, 5, 1 + event.start + event.length)),
+        allDay: true,
+      })),
+    )
+
+  it('a lane limit only hides lanes: same lanes for any input order, consistent overflow', () => {
+    fc.assert(
+      fc.property(dayEvents, fc.integer({ min: 1, max: 6 }), fc.integer(), (list, limit, seed) => {
+        const shuffled = [...list].sort(
+          (a, b) =>
+            ((Number(a.id.slice(1)) * 7919 + seed) % 97) -
+            ((Number(b.id.slice(1)) * 7919 + seed) % 97),
+        )
+        const week = { date: at('12:00'), view: 'week' }
+        const free = scheduler(list, { initialState: week })
+        const days = free.getWeekModel().days
+        const unlimited = byId(free.getRowEventLayout({ days }).placements)
+        const limited = scheduler(shuffled, { initialState: week }).getRowEventLayout({
+          days,
+          maxLanes: limit,
+        })
+        const expectedHidden: string[][] = days.map(() => [])
+        for (const placement of limited.placements) {
+          const reference = unlimited.get(placement.segment.event.id)
+          expect(placement.lane).toBe(reference?.lane)
+          expect(placement.isHidden).toBe(placement.lane >= limit)
+          if (!placement.isHidden) continue
+          for (let c = placement.startColumn; c < placement.startColumn + placement.columnSpan; c++)
+            expectedHidden[c]?.push(placement.segment.id)
+        }
+        expect(limited.placements).toHaveLength(unlimited.size)
+        expect(limited.laneCount).toBeLessThanOrEqual(limit)
+        expect(limited.hiddenByDay.map((day) => day.map((segment) => segment.id))).toEqual(
+          expectedHidden,
+        )
+        expect(limited.hiddenCountByDay).toEqual(expectedHidden.map((day) => day.length))
+      }),
+      { seed: 20261129, numRuns: 120 },
     )
   })
 })

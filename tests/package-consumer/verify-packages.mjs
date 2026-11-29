@@ -178,6 +178,28 @@ expect(
 expect(byName.international.exoticCalendars, 'international must contain every calendar system')
 expect(!byName['stub-engine'].polyfill, 'stub-engine bundle must not contain temporal-polyfill')
 
+// Adapters: the lane limit (DOM measuring) only ships when it is imported.
+const laneMarkers = ['data-lane-more', 'ResizeObserver']
+const adapterBundles = {}
+for (const name of ['adapters', 'adapters-lanes']) {
+  const file = join(work, 'dist', `${name}.js`)
+  await build({
+    input: join(work, 'src', `${name}.ts`),
+    cwd: work,
+    external: [/^react/, /^vue/, /^svelte/, /^@day-kit\/core/],
+    output: { file, format: 'esm', minify: true },
+    logLevel: 'silent',
+  })
+  const text = readFileSync(file, 'utf8')
+  adapterBundles[name] = laneMarkers.filter((marker) => text.includes(marker))
+}
+console.log('lane-limit code in adapter bundles:', adapterBundles)
+expect(adapterBundles.adapters.length === 0, 'adapters without useRowLaneLimit must not contain it')
+expect(
+  adapterBundles['adapters-lanes'].length === laneMarkers.length,
+  'adapters with useRowLaneLimit must contain it (positive control)',
+)
+
 const reactDist = readFileSync(join(work, 'node_modules/@day-kit/react/dist/index.js'), 'utf8')
 expect(/from ["']react["']/.test(reactDist), '@day-kit/react must import react as an external')
 expect(

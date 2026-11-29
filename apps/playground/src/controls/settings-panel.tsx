@@ -282,6 +282,11 @@ export function SettingsPanel(props: SettingsPanelProps): ReactNode {
           options={sortings}
           onChange={set('eventSorting')}
         />
+        <ToggleField
+          label="Fit lanes to cell"
+          checked={config.fitEventLanes}
+          onChange={set('fitEventLanes')}
+        />
         <div className="grid grid-cols-2 gap-2">
           <NumberField
             label="Lane limit"

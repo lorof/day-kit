@@ -11,6 +11,7 @@ import { TimeGridView } from './time-grid-view'
 export function CalendarView(props: {
   readonly calendar: PlaygroundCalendar
   readonly eventsEnabled: boolean
+  readonly fitLanes: boolean
 }): ReactNode {
   const { calendar } = props
   const model = calendar.getViewModel()
@@ -20,7 +21,10 @@ export function CalendarView(props: {
     case 'week':
       return <TimeGridView calendar={calendar} days={model.week.days} />
     case 'month':
-      if (props.eventsEnabled) return <MonthEventsView calendar={calendar} months={model.months} />
+      if (props.eventsEnabled)
+        return (
+          <MonthEventsView calendar={calendar} months={model.months} fitLanes={props.fitLanes} />
+        )
       return (
         <div className={cn('grid gap-8', model.months.length > 1 && 'md:grid-cols-2')}>
           {model.months.map((month) => (

@@ -8,9 +8,9 @@ import {
 } from '@day-kit/core'
 import { createTemporalDateEngine } from '@day-kit/core/temporal'
 import { dependencyPoints, ganttFeature, type GanttRow } from '@day-kit/gantt'
-import { useCalendar } from '@day-kit/react'
-import { createSvelteCalendar } from '@day-kit/svelte'
-import { useCalendar as useVueCalendar } from '@day-kit/vue'
+import { useCalendar, useRowLaneLimit } from '@day-kit/react'
+import { createRowLaneLimit, createSvelteCalendar } from '@day-kit/svelte'
+import { useCalendar as useVueCalendar, useRowLaneLimit as useVueRowLaneLimit } from '@day-kit/vue'
 
 interface Appointment {
   readonly uuid: string
@@ -54,3 +54,9 @@ export function svelteGetterInference(): 'month' {
 export const gantt: typeof ganttFeature = ganttFeature
 export const points: typeof dependencyPoints = dependencyPoints
 export type Row = GanttRow<{ readonly id: string; readonly start: Date }>
+
+export const laneLimits: readonly [
+  typeof useRowLaneLimit,
+  typeof useVueRowLaneLimit,
+  typeof createRowLaneLimit,
+] = [useRowLaneLimit, useVueRowLaneLimit, createRowLaneLimit]

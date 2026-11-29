@@ -1,3 +1,5 @@
 export { useCalendar } from './use-calendar'
 export type { CalendarStateSource } from './calendar-state-source'
 export { useCalendarState } from './use-calendar-state'
+export { useRowLaneLimit } from './use-row-lane-limit'
+export type { RowLaneLimitOptions } from './row-lane-observer'

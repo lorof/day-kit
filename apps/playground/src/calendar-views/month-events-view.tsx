@@ -1,7 +1,8 @@
 import type { DayCell, EventSegment, MonthModel, RowEventPlacement, WeekRow } from '@day-kit/core'
 import { pointerIntersection } from '@dnd-kit/collision'
 import { useDraggable, useDroppable } from '@dnd-kit/react'
-import { useState, type ReactNode } from 'react'
+import { useRowLaneLimit } from '@day-kit/react'
+import { useRef, useState, type ReactNode } from 'react'
 import { EventChip } from '../components/event-chip'
 import { SecondaryDates } from '../components/secondary-dates'
 import type { PlaygroundCalendar } from '../utils/calendar-setup'
@@ -67,6 +68,8 @@ function EventBar(props: {
         'z-10 cursor-grab px-0.5',
         calendar.getState().interactionPreview?.eventId === eventId && 'opacity-40',
       )}
+      // The lane for useRowLaneLimit: it measures where lanes start and how far apart they are.
+      data-lane={placement.lane}
       style={{
         gridColumn: `${String(placement.startColumn + 1)} / span ${String(placement.columnSpan)}`,
         gridRow: placement.lane + 2,
@@ -112,6 +115,8 @@ function MoreCell(props: {
     >
       <button
         type="button"
+        // Measured by useRowLaneLimit: its height stays free under the lanes.
+        data-lane-more=""
         className="w-full rounded px-1 text-start text-[11px] font-medium text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"
         onClick={() => {
           props.onToggle(!props.isOpen)
@@ -191,19 +196,34 @@ function WeekEvents(props: {
   readonly week: WeekRow
   readonly openMore: string | null
   readonly onOpenMore: (key: string | null) => void
+  readonly fitLanes: boolean
 }): ReactNode {
   const { calendar, week } = props
-  const layout = calendar.getRowEventLayout({ days: week.days })
+  const row = useRef<HTMLDivElement>(null)
+  // Fit mode: as many lanes as the week's height allows, measured from the rendered bars.
+  const fitted = useRowLaneLimit(row)
+  const layout = calendar.getRowEventLayout({
+    days: week.days,
+    maxLanes: props.fitLanes ? fitted : undefined,
+  })
   const preview = calendar.getPreviewInRow(week.days)
   // The preview overlays the target days; it never adds a lane (no layout shift while dragging).
   const lanes = layout.laneCount
   const secondaryCount = week.days[0]?.secondary.length ?? 0
+  // The day-number row grows by one line per secondary calendar, so events never cover it.
+  const dayRow = `${String(1.75 + 0.75 * secondaryCount)}rem`
   return (
     <div
-      className="grid min-h-24 grid-cols-7 border-t border-zinc-200 dark:border-zinc-800"
+      ref={row}
+      className={cn(
+        'grid grid-cols-7 border-t border-zinc-200 dark:border-zinc-800',
+        // Fit mode: the month gives the week its height; lanes are as tall as their bars.
+        props.fitLanes ? 'min-h-0' : 'min-h-24',
+      )}
       style={{
-        // The day-number row grows by one line per secondary calendar, so events never cover it.
-        gridTemplateRows: `${String(1.75 + 0.75 * secondaryCount)}rem repeat(${String(lanes)}, 1.4rem) 1.25rem`,
+        gridTemplateRows: props.fitLanes
+          ? `${dayRow} repeat(${String(lanes)}, auto) minmax(0, 1fr)`
+          : `${dayRow} repeat(${String(lanes)}, 1.4rem) 1.25rem`,
       }}
     >
       {week.days.map((day, column) => (
@@ -255,6 +275,7 @@ function WeekEvents(props: {
 export function MonthEventsView(props: {
   readonly calendar: PlaygroundCalendar
   readonly months: readonly MonthModel[]
+  readonly fitLanes: boolean
 }): ReactNode {
   const { calendar } = props
   // One "+N more" popover at a time, across all weeks and months.
@@ -262,7 +283,12 @@ export function MonthEventsView(props: {
   return (
     <div className={cn('grid gap-6 select-none', props.months.length > 1 && 'lg:grid-cols-2')}>
       {props.months.map((month) => (
-        <section key={month.id} dir={calendar.getLocalization().direction}>
+        <section
+          key={month.id}
+          dir={calendar.getLocalization().direction}
+          // Fit mode: the month follows the window height (resize it); weeks share it equally.
+          className={cn(props.fitLanes && 'flex h-[70vh] min-h-80 flex-col')}
+        >
           {props.months.length > 1 ? (
             <h3 className="mb-2 text-sm font-semibold">{month.label}</h3>
           ) : null}
@@ -273,15 +299,25 @@ export function MonthEventsView(props: {
               </div>
             ))}
           </div>
-          {month.weeks.map((week) => (
-            <WeekEvents
-              key={week.id}
-              calendar={calendar}
-              week={week}
-              openMore={openMore}
-              onOpenMore={setOpenMore}
-            />
-          ))}
+          <div
+            className={cn(props.fitLanes && 'grid min-h-0 flex-1')}
+            style={
+              props.fitLanes
+                ? { gridTemplateRows: `repeat(${String(month.weeks.length)}, minmax(0, 1fr))` }
+                : undefined
+            }
+          >
+            {month.weeks.map((week) => (
+              <WeekEvents
+                key={week.id}
+                calendar={calendar}
+                week={week}
+                openMore={openMore}
+                onOpenMore={setOpenMore}
+                fitLanes={props.fitLanes}
+              />
+            ))}
+          </div>
         </section>
       ))}
     </div>

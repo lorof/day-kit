@@ -1,3 +1,5 @@
 export { createSvelteCalendar } from './create-svelte-calendar'
 export type { CalendarStateSource } from './calendar-state-source'
 export { fromCalendar } from './from-calendar'
+export { createRowLaneLimit, type RowLaneLimit } from './create-row-lane-limit'
+export type { RowLaneLimitOptions } from './row-lane-observer'

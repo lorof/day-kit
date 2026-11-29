@@ -41,8 +41,9 @@ are modelled exactly. Changing the zone keeps the selected civil day ([date-sema
 reported. Queries by day or range, segments split at day boundaries, all-day events as civil-day spans.
 
 **Event layout.** Overlapping timed events get columns, and all-day and month-row events get lanes, with
-a configurable lane limit and the hidden events per day for a "+N more" popover. Deterministic for any
-input order, and replaceable with your own algorithm.
+a lane limit and the hidden events per day for a "+N more" popover. The limit can be fixed or measured
+per row: the adapters' `useRowLaneLimit` fits as many events as the cell height allows, with no pixel
+constants. Deterministic for any input order, and replaceable with your own algorithm.
 
 **Time grids.** Slots of any length between `startTime` and `endTime`, aligned to the wall clock across
 DST transitions, on the same minute axis as the event layout.
@@ -238,6 +239,7 @@ playground ([examples/](examples/)):
 | [Custom view](examples/custom-view/)                         | A three-day agenda view written with defineFeature, next to the built-in month view.                                                                     | [open](https://lorof.github.io/day-kit/examples/custom-view/)        |
 | [Vanilla (no framework)](examples/vanilla/)                  | Core only: a range picker rendered with plain DOM and calendar.subscribe.                                                                                | [open](https://lorof.github.io/day-kit/examples/vanilla/)            |
 | [Date picker (Vue)](examples/vue-date-picker/)               | The classic date picker in Vue: a single-file component with useCalendar.                                                                                | [open](https://lorof.github.io/day-kit/examples/vue-date-picker/)    |
+| [Month with events (Vue)](examples/vue-month-events/)        | A month that fills the window in Vue: as many events per day as fit the cell, the rest under "+N more" (useRowLaneLimit, no pixel constants).            | [open](https://lorof.github.io/day-kit/examples/vue-month-events/)   |
 | [Date picker (Svelte)](examples/svelte-date-picker/)         | The classic date picker in Svelte 5: a component with createSvelteCalendar and runes.                                                                    | [open](https://lorof.github.io/day-kit/examples/svelte-date-picker/) |
 
 Every code block in this README and in [docs/](docs/) is a file from these examples, and a test fails when

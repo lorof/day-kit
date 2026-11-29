@@ -51,7 +51,7 @@ export interface RowEventPlacement<TEvent> {
   readonly startColumn: number
   readonly columnSpan: number
   readonly lane: number
-  /** Beyond `maxEventLanes`: render as "+N more" using `hiddenCountByDay`. */
+  /** Beyond `maxLanes` (or `maxEventLanes`): render as "+N more" using `hiddenCountByDay`. */
   readonly isHidden: boolean
 }
 
@@ -82,6 +82,11 @@ export interface RowLayoutInput {
   /** Days of the row in display order, e.g. `WeekRow.days` or `WeekModel.days`. */
   readonly days: readonly DayCell[]
   readonly include?: RowEventFilter
+  /**
+   * Visible lanes for this row, replacing `maxEventLanes`: e.g. what fits a measured cell
+   * (`useRowLaneLimit` in the adapters). `undefined` falls back to `maxEventLanes`.
+   */
+  readonly maxLanes?: number | undefined
 }
 
 export interface EventLayoutApi<TEvent> {

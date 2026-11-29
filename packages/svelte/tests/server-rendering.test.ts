@@ -9,3 +9,11 @@ describe('server rendering (Svelte)', () => {
     expect(body).toContain('<h2>March 2024</h2>')
   })
 })
+
+describe('server rendering of createRowLaneLimit (Svelte)', () => {
+  it('has no limit and touches no DOM on the server', async () => {
+    const { default: LaneRow } = await import('./lane-row.svelte')
+    const { body } = render(LaneRow, { props: { bars: [[0, 28]] } })
+    expect(body).toContain('<output>undefined</output>')
+  })
+})

@@ -50,6 +50,8 @@ export interface PlaygroundConfig {
   readonly overlappingEvents: boolean
   readonly density: EventDensity
   readonly maxEventLanes: number
+  /** Month with events: as many lanes as fit the cell height (`useRowLaneLimit`). */
+  readonly fitEventLanes: boolean
   readonly eventSorting: EventSorting
   readonly slotDurationMinutes: number
   readonly snapDurationMinutes: number
@@ -95,6 +97,7 @@ export const initialConfig: PlaygroundConfig = {
   overlappingEvents: true,
   density: 'normal',
   maxEventLanes: 3,
+  fitEventLanes: false,
   eventSorting: 'default',
   slotDurationMinutes: 30,
   snapDurationMinutes: 15,

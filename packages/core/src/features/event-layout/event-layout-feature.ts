@@ -155,15 +155,12 @@ function createLayoutApi<TEvent>(
       const options = context.getOptions()
       const api = eventsApi()
       const include = row.include ?? 'all'
+      validatePositiveInteger(row.maxLanes, 'maxLanes')
+      // In the key, not the dependencies: rows laid out with different limits keep their own entry.
+      const limit = row.maxLanes ?? options.maxEventLanes
       return context.memo(
-        `row-layout:${row.days.map((day) => day.id).join('|')}:${include}`,
-        [
-          api.getEvents(),
-          row.days,
-          options.maxEventLanes,
-          options.eventOrder,
-          context.getSettings(),
-        ],
+        `row-layout:${row.days.map((day) => day.id).join('|')}:${include}:${String(limit)}`,
+        [api.getEvents(), row.days, options.eventOrder, context.getSettings()],
         (): RowEventLayout<TEvent> => {
           const bounds = dayBounds(row.days)
           const compare = segmentComparator(options.eventOrder)
@@ -196,7 +193,7 @@ function createLayoutApi<TEvent>(
             return spanA !== spanB ? spanB - spanA : compare(a.segment, b.segment)
           })
           const lanes = algorithms.row(entries.map((entry) => entry.item))
-          const maxLanes = options.maxEventLanes ?? Number.POSITIVE_INFINITY
+          const maxLanes = limit ?? Number.POSITIVE_INFINITY
           const hiddenByDay: EventSegment<TEvent>[][] = row.days.map(() => [])
           let laneCount = 0
           const placements = entries.map(({ segment, item }): RowEventPlacement<TEvent> => {

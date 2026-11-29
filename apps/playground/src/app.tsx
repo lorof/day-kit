@@ -271,7 +271,11 @@ export function App(): ReactNode {
         <main className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto p-4 lg:p-6">
           <SelectionSummary calendar={calendar} />
           <DragDropProvider {...dnd}>
-            <CalendarView calendar={calendar} eventsEnabled={config.eventsEnabled} />
+            <CalendarView
+              calendar={calendar}
+              eventsEnabled={config.eventsEnabled}
+              fitLanes={config.fitEventLanes}
+            />
             <DragOverlayChip calendar={calendar} />
           </DragDropProvider>
         </main>

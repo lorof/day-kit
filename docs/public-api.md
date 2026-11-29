@@ -413,16 +413,39 @@ createCalendar({ features: [weekViewFeature, timeGridFeature, appointments, layo
 
   Adjacent events share columns, and spans extend into free columns.
 
-- `getRowEventLayout({ days, include? })` returns lanes for a row of day cells (`WeekRow.days`, `WeekModel.days`):
+- `getRowEventLayout({ days, include?, maxLanes? })` returns lanes for a row of day cells (`WeekRow.days`, `WeekModel.days`):
   - each placement has `startColumn`, `columnSpan`, `lane` and `isHidden`;
   - `hiddenByDay[column]` lists the hidden segments per day in layout order, and `hiddenCountByDay` their counts. This is the data for "+N more"; what a click on it does (popover, jump to the day view, nothing) is up to the app;
   - `include` is `'all'`, `'all-day'` or `'timed'`;
-  - with hidden weekdays (workweek), an event is split at the gap, with continuation flags.
+  - with hidden weekdays (workweek), an event is split at the gap, with continuation flags;
+  - `maxLanes` limits this row's visible lanes, replacing `maxEventLanes` (see below).
 - Options: `maxEventLanes`, and `eventOrder(a, b)` (applied before the built-in start, longer-first and id order).
-- Results are deterministic for any input order (property-tested). No pixels, CSS or DOM.
+- Results are deterministic for any input order (property-tested). A lane limit only marks lanes past it as hidden; it never moves an event to another lane. No pixels, CSS or DOM.
 - **Replacement and disabling:** `eventLayoutFeature(events, { timed, row })` accepts custom `TimedLayoutAlgorithm` / `RowLayoutAlgorithm`. The defaults are exported as `defaultTimedLayout` and `defaultRowLayout`. Leaving the feature out disables layout and removes its code.
 
 Custom features can reach another feature's API with `context.getFeatureApi(feature)` (declare it in `dependencies`).
+
+### Fitting lanes to the cell height
+
+`getRowEventLayout({ days, maxLanes })` takes a lane limit per row. It replaces `maxEventLanes` for that
+call, and leaving it out keeps the option. The core has no DOM, so the number comes from the app. The
+adapters measure it from what is rendered, like `dayMaxEvents: true` in FullCalendar, with no pixel
+constants:
+
+- `useRowLaneLimit(rowRef)` in React and Vue, `createRowLaneLimit()` with `use:lanes.observe` in Svelte.
+- Mark event bars with `data-lane={placement.lane}` and "+N more" with `data-lane-more`. The hook
+  measures where lane 0 starts, the distance between lanes (bar height plus any gap or margin) and the
+  height of "+N more", and counts how many lanes fit above it. A ResizeObserver and a MutationObserver
+  keep the number current.
+- The row's height must come from its container, not from its content: for example, weeks in a grid
+  with `grid-template-rows: repeat(n, minmax(0, 1fr))`. Keep "+N more" from being stretched
+  (`align-self: start`), because its own height is what gets reserved.
+- The result is `undefined` ("no limit") on the server and until a bar is rendered. The first measured
+  frame shows every bar; the limit applies before the browser paints. Before any "+N more" exists, one
+  lane's height is kept free for it, so the count never flips back and forth. Minimum: 1 lane
+  (`min` option).
+- Options: `laneSelector`, `moreSelector`, `min`.
+- Full example: [examples/vue-month-events](../examples/vue-month-events/).
 
 ## Timeline (`timelineFeature`, `timelineLayoutFeature(events)`)
 
@@ -543,6 +566,8 @@ function DatePicker() {
   Fully, partially and uncontrolled usage are all supported.
 - Callbacks and predicates are read at call time, so they are never stale. Keep `features` and `isDateDisabled` references stable.
 - `useCalendarState(calendar, selector, isEqual?)` re-renders only when the selected value changes.
+- `useRowLaneLimit(rowRef, options?)` returns how many event lanes fit a row, measured from the rendered
+  bars. Pass it to `getRowEventLayout({ days, maxLanes })` (see [Fitting lanes to the cell height](#fitting-lanes-to-the-cell-height)).
 - SSR: no host time zone or clock is read by default. Pass `timeZone` and a fixed `clock` (or `initialState.date`) for hydration-stable output.
 - React is a peer dependency (`^19.0.0`). React 18 has not been verified yet.
 
@@ -579,6 +604,9 @@ const month = computed(() => calendar.getMonthModel())
   so its reference stays stable.
 - `useCalendarState(calendar, selector, isEqual?)` returns a readonly ref that changes only when the
   selected value changes.
+- `useRowLaneLimit(rowRef, options?)` returns a readonly ref with how many event lanes fit a row
+  (`undefined` until measured). It accepts a template ref, a ref or a getter (see
+  [Fitting lanes to the cell height](#fitting-lanes-to-the-cell-height)).
 - The subscription is removed when the component (or effect scope) is disposed. SSR works with
   `renderToString`; pass `timeZone` and a fixed `clock` for hydration-stable output.
 - Vue is a peer dependency (`^3.5.0`). The full example is
@@ -613,5 +641,8 @@ const month = computed(() => calendar.getMonthModel())
   never during rendering.
 - `fromCalendar(calendar, selector, isEqual?)` returns `{ current }`, which changes only when the
   selected value changes.
+- `createRowLaneLimit(options?)` returns `{ current, observe }`: put `use:lanes.observe` on a row and
+  read `lanes.current` (how many event lanes fit, `undefined` until measured). One instance per row
+  (see [Fitting lanes to the cell height](#fitting-lanes-to-the-cell-height)).
 - No runes inside the adapter: it is plain JavaScript and works in any Svelte 5.7+ project, including
   SSR (`svelte/server`). The full example is [examples/svelte-date-picker](../examples/svelte-date-picker/).

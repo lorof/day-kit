@@ -73,6 +73,16 @@ const month = computed(() => calendar.getMonthModel())
 - State can be uncontrolled, fully controlled (`state` + `onStateChange`) or controlled per slice.
 - `useCalendarState(calendar, selector, isEqual?)` returns a readonly ref that changes only when the
   selected value changes.
+- `useRowLaneLimit(rowRef)` returns how many event lanes fit a row (a month week), measured from the
+  rendered bars: no pixel constants. Put `data-lane` on bars and `data-lane-more` on "+N more":
+
+  ```ts
+  const lanes = useRowLaneLimit(useTemplateRef('row'))
+  const layout = computed(() =>
+    calendar.getRowEventLayout({ days: week.days, maxLanes: lanes.value }),
+  )
+  ```
+
 - SSR: pass `timeZone` and a fixed `clock` (or `initialState.date`) for hydration-stable output.
 - All `@day-kit/*` packages share one version: use the same version of `@day-kit/core` and
   `@day-kit/vue`.

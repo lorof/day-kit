@@ -75,6 +75,14 @@ export function DatePicker(props: {
   changes. Options are applied during render, and callbacks are never stale.
 - State can be uncontrolled, fully controlled (`state` + `onStateChange`) or controlled per slice.
 - `useCalendarState(calendar, selector, isEqual?)` re-renders only when the selected value changes.
+- `useRowLaneLimit(rowRef)` returns how many event lanes fit a row (a month week), measured from the
+  rendered bars: no pixel constants. Put `data-lane` on bars and `data-lane-more` on "+N more":
+
+  ```tsx
+  const row = useRef<HTMLDivElement>(null)
+  const layout = calendar.getRowEventLayout({ days: week.days, maxLanes: useRowLaneLimit(row) })
+  ```
+
 - SSR: pass `timeZone` and a fixed `clock` (or `initialState.date`) for hydration-stable output.
 
 Full documentation: the [repository README](https://github.com/lorof/day-kit#readme) and [docs/](https://github.com/lorof/day-kit/tree/main/docs).

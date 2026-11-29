@@ -70,6 +70,18 @@ npm install @day-kit/core @day-kit/svelte
   reactive, so templates and `$derived` values update when the state or the options change.
 - `fromCalendar(calendar, selector, isEqual?)` returns `{ current }`, which changes only when the
   selected slice of state changes.
+- `createRowLaneLimit()` measures how many event lanes fit a row (a month week) from the rendered bars:
+  no pixel constants. Put `data-lane` on bars and `data-lane-more` on "+N more":
+
+  ```svelte
+  <script lang="ts">
+    const lanes = createRowLaneLimit()
+    const layout = $derived(calendar.getRowEventLayout({ days: week.days, maxLanes: lanes.current }))
+  </script>
+
+  <div use:lanes.observe>…</div>
+  ```
+
 - State can be uncontrolled, fully controlled (`state` + `onStateChange`) or controlled per slice.
 - SSR: pass `timeZone` and a fixed `clock` (or `initialState.date`) for hydration-stable output.
 - All `@day-kit/*` packages share one version: use the same version of `@day-kit/core` and

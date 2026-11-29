@@ -1,0 +1,176 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+  --accent: #0284c7;
+  --accent-soft: color-mix(in srgb, var(--accent) 18%, transparent);
+  --muted: color-mix(in srgb, currentColor 45%, transparent);
+  --line: color-mix(in srgb, currentColor 15%, transparent);
+}
+
+body {
+  margin: 0;
+  padding: 24px 16px;
+}
+
+.app {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
+}
+
+.note {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.toolbar h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+/* The month takes the window height; weeks split it. */
+.month {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 120px);
+  min-height: 360px;
+}
+
+.weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  padding-bottom: 4px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.weeks {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  min-height: 0;
+  border-top: 1px solid var(--line);
+}
+
+.week:first-child {
+  border-top: none;
+}
+
+.day {
+  grid-row: 1 / -1;
+  border-inline-start: 1px solid var(--line);
+}
+
+.day:first-child {
+  border-inline-start: none;
+}
+
+.day[data-outside] {
+  background: color-mix(in srgb, currentColor 3%, transparent);
+}
+
+.day-number {
+  grid-row: 1;
+  padding: 4px 6px;
+  font-size: 0.8rem;
+  text-align: end;
+}
+
+.day-number[data-outside] {
+  color: var(--muted);
+}
+
+.day-number[data-today] span {
+  color: white;
+  background: var(--accent);
+  border-radius: 999px;
+  padding: 1px 6px;
+}
+
+.event {
+  z-index: 1;
+  margin: 0 2px 2px;
+  padding: 1px 6px;
+  overflow: hidden;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  background: var(--accent-soft);
+  border-radius: 4px;
+}
+
+/* Not stretched by the grid: useRowLaneLimit measures the button, so it keeps its own height. */
+.more-cell {
+  position: relative;
+  z-index: 2;
+  align-self: start;
+}
+
+/* Above the next week's cells while its popover is open. */
+.more-cell[data-open] {
+  z-index: 10;
+}
+
+.more {
+  border: none;
+  padding: 0 6px;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.popover {
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 200px;
+  padding: 8px;
+  font-size: 0.8rem;
+  background: Canvas;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+}
+
+.popover[data-end] {
+  inset-inline: auto 0;
+}
