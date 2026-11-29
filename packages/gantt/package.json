@@ -1,6 +1,6 @@
 {
   "name": "@day-kit/gantt",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "Gantt chart logic on top of @day-kit/core: task trees, dependencies, critical path, cascading reschedules and dependency arrows.",
   "license": "MIT",
   "repository": {
