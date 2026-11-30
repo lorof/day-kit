@@ -1,0 +1,7 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "day-kit",
+  "homepage": "https://lorof.github.io/day-kit/registry/",
+  "include": ["apps/registry/registry.json"],
+  "items": []
+}

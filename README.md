@@ -202,21 +202,15 @@ An event calendar for shadcn/ui (month, week and day views, drag and drop) is av
 packages. It works with Radix, Base UI and React Aria, with any shadcn style, and right-to-left.
 **[Live demo →](https://lorof.github.io/day-kit/registry/)**
 
-Add the registry to your `components.json`:
-
-```json
-{
-  "registries": {
-    "@day-kit": "https://lorof.github.io/day-kit/r/{name}.json"
-  }
-}
-```
-
-Then install the component:
+Install it straight from this repository (a [GitHub registry](https://ui.shadcn.com/docs/registry/github)):
 
 ```sh
-npx shadcn@latest add @day-kit/event-calendar
+npx shadcn@latest add lorof/day-kit/event-calendar
 ```
+
+Append `#<tag or commit>` to pin a version. The same component is also served as JSON: add
+`"@day-kit": "https://lorof.github.io/day-kit/r/{name}.json"` to `registries` in your `components.json`
+and run `npx shadcn@latest add @day-kit/event-calendar`.
 
 ## Examples
 

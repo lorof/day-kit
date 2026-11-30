@@ -58,7 +58,8 @@ const calendars: readonly { id: string; label: string; system: CalendarSystem; l
 
 // The week clocks go back in New York: Sunday Nov 7, 2027 has 25 hours and 1:00 twice.
 const dstWeek = { zone: 'America/New_York', date: new Date('2027-11-07T12:00:00Z') }
-const installCommand = 'npx shadcn@latest add https://lorof.github.io/day-kit/r/event-calendar.json'
+// A GitHub registry: the CLI reads the component from this repository (root registry.json).
+const installCommand = 'npx shadcn@latest add lorof/day-kit/event-calendar'
 
 function Field(props: { readonly label: string; readonly children: ReactNode }): ReactNode {
   return (
